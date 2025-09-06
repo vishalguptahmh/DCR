@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     
     # Application settings
     app_name: str = Field(default="Dynamic Client Registration", description="Application name")
-    debug: bool = Field(default=False, description="Enable debug mode")
+    debug: bool = Field(default=True, description="Enable debug mode")
     log_level: str = Field(default="INFO", description="Logging level")
     
     # Server settings

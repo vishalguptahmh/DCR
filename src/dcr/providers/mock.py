@@ -67,12 +67,25 @@ class MockIdentityProvider(IdentityProvider):
         Returns:
             ClientRegistrationResponse: Generated client credentials and metadata
         """
+        import logging
+        logger = logging.getLogger(__name__)
+        
+        logger.info(f"▶▶▶ MOCK PROVIDER: Starting client registration")
+        logger.debug(f"Provider base URL: {self.base_url}")
+        logger.debug(f"Request received: {request.model_dump_json(indent=2)}")
+        
         # Generate client credentials
         client_id = f"client-{uuid.uuid4().hex[:8]}"
         client_secret = f"secret-{secrets.token_urlsafe(32)}"
         registration_access_token = f"reg-token-{secrets.token_urlsafe(32)}"
         
+        logger.info(f"Generated credentials:")
+        logger.info(f"  - Client ID: {client_id}")
+        logger.info(f"  - Client Secret: {client_secret[:10]}...")
+        logger.info(f"  - Registration Token: {registration_access_token[:15]}...")
+        
         # Create response
+        logger.debug(f"Creating registration response...")
         response = ClientRegistrationResponse(
             client_id=client_id,
             client_secret=client_secret,
@@ -84,8 +97,13 @@ class MockIdentityProvider(IdentityProvider):
         )
         
         # Store client
+        logger.debug(f"Storing client in memory...")
         self._clients[client_id] = response
         self._tokens[registration_access_token] = client_id
+        
+        logger.info(f"Client stored successfully. Total clients: {len(self._clients)}")
+        logger.debug(f"Final response: {response.model_dump_json(indent=2)}")
+        logger.info(f"◀◀◀ MOCK PROVIDER: Client registration completed successfully")
         
         return response
     
@@ -108,19 +126,40 @@ class MockIdentityProvider(IdentityProvider):
             ClientNotFoundError: If client doesn't exist
             InvalidClientError: If token is invalid
         """
+        import logging
+        logger = logging.getLogger(__name__)
+        
+        logger.info(f"▶▶▶ MOCK PROVIDER: Starting client retrieval")
+        logger.info(f"Client ID: {client_id}")
+        logger.info(f"Registration token: {registration_access_token[:15]}...")
+        
         # Validate token
+        logger.debug(f"Validating registration access token...")
         if registration_access_token not in self._tokens:
+            logger.warning(f"Invalid registration access token provided")
             raise InvalidClientError("Invalid registration access token")
+        logger.debug(f"Token validation passed ✓")
         
         # Check if token belongs to this client
-        if self._tokens[registration_access_token] != client_id:
+        logger.debug(f"Checking token ownership...")
+        stored_client_id = self._tokens[registration_access_token]
+        if stored_client_id != client_id:
+            logger.warning(f"Token belongs to different client: {stored_client_id} vs {client_id}")
             raise InvalidClientError("Registration access token does not match client")
+        logger.debug(f"Token ownership verified ✓")
         
         # Check if client exists
+        logger.debug(f"Checking if client exists in storage...")
         if client_id not in self._clients:
+            logger.warning(f"Client {client_id} not found in storage")
             raise ClientNotFoundError(f"Client {client_id} not found")
         
-        return self._clients[client_id]
+        client_data = self._clients[client_id]
+        logger.info(f"Client found successfully")
+        logger.debug(f"Client data: {client_data.model_dump_json(indent=2)}")
+        logger.info(f"◀◀◀ MOCK PROVIDER: Client retrieval completed successfully")
+        
+        return client_data
     
     async def update_client(
         self,

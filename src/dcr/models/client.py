@@ -45,8 +45,24 @@ class TokenEndpointAuthMethod(str, Enum):
     CLIENT_SECRET_BASIC = "client_secret_basic"
     CLIENT_SECRET_JWT = "client_secret_jwt"
     PRIVATE_KEY_JWT = "private_key_jwt"
+    TLS_CLIENT_AUTH = "tls_client_auth"
     NONE = "none"
 
+class PKCE_CODE_CHALLENGE(str, Enum):
+    """
+    PKCE code challenge methods.
+    https://tools.ietf.org/html/rfc7636#section-4.2
+    """
+    S256 = "S256"
+    PLAIN = "plain"
+
+#   https://tools.ietf.org/html/rfc7636#section-4.2
+PKCE_CODE_CHALLENGE_MIN_LENGTH = 43
+PKCE_CODE_CHALLENGE_MAX_LENGTH = 128
+
+# https://tools.ietf.org/html/rfc7636#section-4.1
+PKCE_CODE_VERIFIER_MIN_LENGTH = 43
+PKCE_CODE_VERIFIER_MAX_LENGTH = 128
 
 class ClientMetadata(BaseModel):
     """

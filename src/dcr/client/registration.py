@@ -61,26 +61,37 @@ class ClientRegistrationService:
             ClientRegistrationError: If registration fails
             InvalidRequestError: If request data is invalid
         """
-        logger.info(f"Registering new client: {request.client_name}")
+        logger.info(f"*** REGISTRATION SERVICE: Starting client registration ***")
+        logger.info(f"Client name: {request.client_name or 'Unnamed'}")
+        logger.debug(f"Registration request details: {request.model_dump_json(indent=2)}")
         
         # Check if provider supports DCR
+        logger.debug(f"Checking provider DCR support: {self.provider.name}")
         if not self.provider.supports_dcr:
+            logger.error(f"Provider {self.provider.name} does not support Dynamic Client Registration")
             raise ClientRegistrationError(
                 f"Provider {self.provider.name} does not support Dynamic Client Registration"
             )
+        logger.debug(f"Provider {self.provider.name} supports DCR ✓")
         
         # Validate the registration request
+        logger.debug(f"Validating registration request...")
         self.validate_registration_request(request)
+        logger.debug(f"Request validation passed ✓")
         
         try:
             # Delegate to provider
+            logger.info(f"Delegating registration to provider: {self.provider.name}")
             response = await self.provider.register_client(request)
             
             logger.info(f"Successfully registered client: {response.client_id}")
+            logger.debug(f"Registration response: {response.model_dump_json(indent=2)}")
+            logger.info(f"*** REGISTRATION SERVICE: Client registration completed successfully ***")
             return response
             
         except Exception as e:
-            logger.error(f"Failed to register client: {e}")
+            logger.error(f"Failed to register client: {e}", exc_info=True)
+            logger.info(f"*** REGISTRATION SERVICE: Client registration failed ***")
             if isinstance(e, ClientRegistrationError):
                 raise
             raise ClientRegistrationError(f"Registration failed: {str(e)}")

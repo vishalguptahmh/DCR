@@ -19,11 +19,19 @@ from src.dcr.providers.base import (
     ClientNotFoundError,
 )
 
-# Configure logging
+# Configure logging with debug level for comprehensive output
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+    level=logging.DEBUG,  # Changed to DEBUG for detailed logging
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    handlers=[
+        logging.StreamHandler(),  # Console output
+    ]
 )
+
+# Set specific loggers to appropriate levels
+logging.getLogger("uvicorn").setLevel(logging.INFO)
+logging.getLogger("uvicorn.access").setLevel(logging.INFO)
+logging.getLogger("fastapi").setLevel(logging.INFO)
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +53,51 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
+
+# Add request logging middleware
+@app.middleware("http")
+async def log_requests(request: Request, call_next):
+    """Log all incoming HTTP requests and responses."""
+    import time
+    
+    start_time = time.time()
+    
+    # Log incoming request
+    logger.info(f"🌐 === INCOMING REQUEST ===")
+    logger.info(f"Method: {request.method}")
+    logger.info(f"URL: {request.url}")
+    logger.info(f"Headers: {dict(request.headers)}")
+    
+    # Read and log request body for POST/PUT requests
+    if request.method in ["POST", "PUT", "PATCH"]:
+        body = await request.body()
+        if body:
+            try:
+                import json
+                body_str = body.decode('utf-8')
+                logger.info(f"Request Body: {body_str}")
+                
+                # Restore the body for the actual handler
+                async def receive():
+                    return {"type": "http.request", "body": body}
+                request._receive = receive
+            except Exception as e:
+                logger.debug(f"Could not decode request body: {e}")
+    
+    logger.info(f"🌐 === REQUEST PROCESSING START ===")
+    
+    # Process the request
+    response = await call_next(request)
+    
+    # Log response
+    process_time = time.time() - start_time
+    logger.info(f"🌐 === RESPONSE ===")
+    logger.info(f"Status Code: {response.status_code}")
+    logger.info(f"Processing Time: {process_time:.4f} seconds")
+    logger.info(f"Response Headers: {dict(response.headers)}")
+    logger.info(f"🌐 === REQUEST COMPLETED ===")
+    
+    return response
 
 # Include API routes
 app.include_router(router)

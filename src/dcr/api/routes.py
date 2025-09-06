@@ -74,19 +74,28 @@ async def register_client(
     Raises:
         HTTPException: Various HTTP errors based on the registration result
     """
+    logger.info(f"=== CLIENT REGISTRATION REQUEST START ===")
+    logger.info(f"Request payload: {request.model_dump_json(indent=2)}")
+    logger.info(f"Initial access token: {'***PRESENT***' if initial_access_token else 'None'}")
     logger.info(f"Registering new client: {request.client_name}")
     
     # Add initial access token to request if provided
     if initial_access_token:
         request.initial_access_token = initial_access_token
+        logger.debug(f"Added initial access token to request")
     
     try:
+        logger.debug(f"Calling registration service...")
         response = await service.register_client(request)
+        
         logger.info(f"Successfully registered client: {response.client_id}")
+        logger.info(f"Response payload: {response.model_dump_json(indent=2)}")
+        logger.info(f"=== CLIENT REGISTRATION REQUEST END (SUCCESS) ===")
         return response
         
     except InvalidRequestError as e:
         logger.warning(f"Invalid registration request: {e.message}")
+        logger.info(f"=== CLIENT REGISTRATION REQUEST END (INVALID REQUEST) ===")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail={
@@ -119,10 +128,13 @@ async def get_client(
     Raises:
         HTTPException: Various HTTP errors based on the retrieval result
     """
-    logger.info(f"Retrieving client: {client_id}")
+    logger.info(f"=== CLIENT RETRIEVAL REQUEST START ===")
+    logger.info(f"Client ID: {client_id}")
+    logger.info(f"Registration access token: {'***PRESENT***' if registration_access_token else 'None'}")
     
     if not registration_access_token:
         logger.warning(f"Missing authorization token for client retrieval: {client_id}")
+        logger.info(f"=== CLIENT RETRIEVAL REQUEST END (MISSING TOKEN) ===")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={
@@ -132,12 +144,17 @@ async def get_client(
         )
     
     try:
+        logger.debug(f"Calling service to retrieve client: {client_id}")
         response = await service.get_client(client_id, registration_access_token)
+        
         logger.info(f"Successfully retrieved client: {client_id}")
+        logger.info(f"Response payload: {response.model_dump_json(indent=2)}")
+        logger.info(f"=== CLIENT RETRIEVAL REQUEST END (SUCCESS) ===")
         return response
         
     except ClientNotFoundError as e:
         logger.warning(f"Client not found: {client_id}")
+        logger.info(f"=== CLIENT RETRIEVAL REQUEST END (NOT FOUND) ===")
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail={
@@ -147,6 +164,7 @@ async def get_client(
         )
     except InvalidClientError as e:
         logger.warning(f"Invalid client credentials: {client_id}")
+        logger.info(f"=== CLIENT RETRIEVAL REQUEST END (INVALID CREDENTIALS) ===")
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={
