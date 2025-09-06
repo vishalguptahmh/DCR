@@ -10,14 +10,14 @@ from unittest.mock import AsyncMock, MagicMock
 from datetime import datetime, timedelta, UTC
 from typing import Dict, Any, Optional
 
-from src.dcr.client.registration import (
+from src.shared.registration import (
     ClientRegistrationService,
     ClientRegistrationError,
     ClientNotFoundError,
     InvalidClientError,
     InvalidRequestError,
 )
-from src.dcr.models.client import (
+from src.auth_server.models.client import (
     ClientRegistrationRequest,
     ClientRegistrationResponse,
     ClientUpdateRequest,
@@ -26,7 +26,7 @@ from src.dcr.models.client import (
     ApplicationType,
     TokenEndpointAuthMethod,
 )
-from src.dcr.providers.base import IdentityProvider
+from src.auth_server.base import IdentityProvider
 
 
 class TestClientRegistrationService:

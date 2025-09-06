@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}All Clients{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-users me-2 text-primary"></i>
+        Registered Clients
+    </h2>
+    <a href="{{ url_for('register_client') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-1"></i>Register New Client
+    </a>
+</div>
+
+{% if clients %}
+    <div class="row">
+        {% for client_id, client in clients.items() %}
+        <div class="col-lg-6 col-xl-4 mb-4">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h6 class="card-title mb-0">{{ client.client_name or client_id }}</h6>
+                    <span class="badge bg-{{ 'success' if client.status == 'active' else 'secondary' }}">
+                        {{ client.status }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="mb-2">
+                        <small class="text-muted">Client ID:</small><br>
+                        <code class="small">{{ client_id }}</code>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <small class="text-muted">Provider:</small><br>
+                        <span class="badge bg-info">{{ client.provider }}</span>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <small class="text-muted">Grant Types:</small><br>
+                        {% for grant_type in client.grant_types %}
+                            <span class="badge bg-light text-dark me-1">{{ grant_type }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    {% if client.scope %}
+                    <div class="mb-2">
+                        <small class="text-muted">Scopes:</small><br>
+                        {% for scope in client.scope.split() %}
+                            <span class="badge bg-success me-1">{{ scope }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    {% if client.created_at %}
+                    <div class="mb-2">
+                        <small class="text-muted">Created:</small><br>
+                        <small>{{ client.created_at[:19] }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('client_details', client_id=client_id) }}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-eye me-1"></i>View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="mt-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <h4 class="text-primary">{{ clients|length }}</h4>
+                        <small class="text-muted">Total Clients</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h4 class="text-success">
+                            {{ clients.values() | selectattr('status', 'equalto', 'active') | list | length }}
+                        </h4>
+                        <small class="text-muted">Active Clients</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h4 class="text-info">
+                            {{ clients.values() | selectattr('provider', 'equalto', 'mock') | list | length }}
+                        </h4>
+                        <small class="text-muted">Mock Provider</small>
+                    </div>
+                    <div class="col-md-3">
+                        <h4 class="text-warning">
+                            {{ (clients.values() | selectattr('provider', 'equalto', 'keycloak') | list | length) +
+                               (clients.values() | selectattr('provider', 'equalto', 'okta') | list | length) }}
+                        </h4>
+                        <small class="text-muted">External Providers</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-users fa-5x text-muted mb-4"></i>
+                    <h3 class="text-muted">No Clients Registered</h3>
+                    <p class="text-muted mb-4">
+                        You haven't registered any OAuth clients yet. 
+                        Get started by registering your first client.
+                    </p>
+                    <a href="{{ url_for('register_client') }}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Register First Client
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

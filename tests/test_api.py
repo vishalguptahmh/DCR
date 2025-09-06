@@ -12,8 +12,8 @@ from unittest.mock import AsyncMock, patch
 from datetime import datetime, UTC, timedelta
 
 from fastapi import status
-from src.dcr.main import app
-from src.dcr.models.client import (
+from src.api_server.main import app
+from src.auth_server.models.client import (
     ClientRegistrationRequest,
     ClientRegistrationResponse,
     ClientUpdateRequest,
@@ -22,12 +22,13 @@ from src.dcr.models.client import (
     ApplicationType,
     TokenEndpointAuthMethod,
 )
-from src.dcr.providers.base import (
+from src.auth_server.base import (
     ClientRegistrationError,
     InvalidRequestError,
     InvalidClientError,
     ClientNotFoundError,
 )
+from src.shared.registration import ClientRegistrationService
 
 
 def create_test_client():
@@ -48,8 +49,14 @@ class TestClientRegistrationEndpoints:
     @pytest.fixture
     def mock_registration_service(self):
         """Mock the registration service."""
-        with patch('src.dcr.api.routes.get_registration_service') as mock:
-            yield mock.return_value
+        from src.shared.dependencies import get_registration_service
+        from unittest.mock import Mock
+        
+        mock_service = Mock(spec=ClientRegistrationService)
+        app.dependency_overrides[get_registration_service] = lambda: mock_service
+        yield mock_service
+        # Clean up after test
+        app.dependency_overrides.clear()
     
     @pytest.mark.asyncio
     async def test_register_client_success(self, client, mock_registration_service):
@@ -99,7 +106,7 @@ class TestClientRegistrationEndpoints:
         mock_registration_service.register_client.assert_called_once()
         call_args = mock_registration_service.register_client.call_args[0][0]
         assert isinstance(call_args, ClientRegistrationRequest)
-        assert call_args.redirect_uris == ["https://example.com/callback"]
+        assert [str(uri) for uri in call_args.redirect_uris] == ["https://example.com/callback"]
     
     @pytest.mark.asyncio
     async def test_register_client_with_initial_access_token(self, client, mock_registration_service):
@@ -151,7 +158,7 @@ class TestClientRegistrationEndpoints:
         mock_registration_service.register_client.side_effect = InvalidRequestError("Invalid redirect URI")
         
         request_data = {
-            "redirect_uris": ["invalid-uri"],  # Invalid URI format
+            "redirect_uris": ["https://valid-uri.com"],  # Valid URI format but service rejects it
             "grant_types": ["authorization_code"],
             "response_types": ["code"],
         }
@@ -487,8 +494,14 @@ class TestAPIContentNegotiation:
     @pytest.fixture
     def mock_registration_service(self):
         """Mock the registration service."""
-        with patch('src.dcr.api.routes.get_registration_service') as mock:
-            yield mock.return_value
+        from src.shared.dependencies import get_registration_service
+        from unittest.mock import Mock
+        
+        mock_service = Mock(spec=ClientRegistrationService)
+        app.dependency_overrides[get_registration_service] = lambda: mock_service
+        yield mock_service
+        # Clean up after test
+        app.dependency_overrides.clear()
     
     @pytest.mark.asyncio
     async def test_response_content_type(self, client, mock_registration_service):

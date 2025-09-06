@@ -10,7 +10,7 @@ from typing import List, Optional
 from datetime import datetime, timedelta, UTC
 from pydantic import ValidationError
 
-from src.dcr.models.client import (
+from src.auth_server.models.client import (
     ClientRegistrationRequest,
     ClientRegistrationResponse,
     ClientMetadata,
