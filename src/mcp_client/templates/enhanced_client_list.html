@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client List - MCP</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        .navigation {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navigation a {
+            color: #007bff;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        .navigation a:hover {
+            text-decoration: underline;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .client-card {
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+        }
+        .client-card:hover {
+            box-shadow: 0 4px 12px rgba(0,123,255,0.15);
+            border-color: #007bff;
+        }
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .client-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .client-provider {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .client-provider.mock {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .client-provider.keycloak {
+            background: #d4edda;
+            color: #155724;
+        }
+        .client-provider.okta {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .client-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+        .detail-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .detail-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .detail-value {
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 14px;
+            color: #333;
+            word-break: break-all;
+        }
+        .flow-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .flow-badge.discovery {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .flow-badge.direct {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .client-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .empty-state h3 {
+            margin-bottom: 10px;
+        }
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .alert-error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Registered MCP Clients</h1>
+            <p>Manage your registered OAuth 2.1 clients</p>
+        </div>
+
+        <div class="navigation">
+            <div>
+                <a href="{{ url_for('index') }}">← Back to Home</a>
+                <a href="{{ url_for('view_logs') }}">View Logs</a>
+            </div>
+            <div>
+                <a href="{{ url_for('register_client') }}" class="btn">Register New Client</a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'error' if category == 'error' else category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if clients %}
+            {% for client in clients %}
+            <div class="client-card">
+                <div class="client-header">
+                    <div>
+                        <div class="client-name">{{ client.client_name or client.client_id }}</div>
+                        <div style="margin-top: 5px;">
+                            <span class="client-provider {{ client.provider or 'unknown' }}">
+                                {{ (client.provider or 'unknown').title() }}
+                            </span>
+                            <span class="flow-badge {{ client.flow_type or 'unknown' }}">
+                                {{ (client.flow_type or 'unknown').title() }} Flow
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        {% if client.registered_at %}
+                            <small style="color: #666;">
+                                Registered: {{ client.registered_at[:10] if client.registered_at else 'Unknown' }}
+                            </small>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="client-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Client ID</div>
+                        <div class="detail-value">{{ client.client_id }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Grant Types</div>
+                        <div class="detail-value">{{ client.grant_types | join(', ') if client.grant_types else 'N/A' }}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Scopes</div>
+                        <div class="detail-value">{{ client.scopes | join(', ') if client.scopes else 'N/A' }}</div>
+                    </div>
+                    {% if client.flow_type == 'discovery' and client.discovery_result %}
+                    <div class="detail-item">
+                        <div class="detail-label">Discovery URL</div>
+                        <div class="detail-value">{{ client.discovery_result.resource_metadata_url }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="client-actions">
+                    <a href="{{ url_for('client_details', client_id=client.client_id) }}" class="btn">
+                        View Details & Test API
+                    </a>
+                    <button onclick="copyClientId('{{ client.client_id }}')" class="btn btn-secondary">
+                        Copy Client ID
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <h3>📭 No Clients Registered</h3>
+                <p>You haven't registered any MCP clients yet.</p>
+                <a href="{{ url_for('register_client') }}" class="btn">Register Your First Client</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function copyClientId(clientId) {
+            navigator.clipboard.writeText(clientId).then(function() {
+                // Show temporary feedback
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+                alert('Client ID: ' + clientId);
+            });
+        }
+    </script>
+</body>
+</html>

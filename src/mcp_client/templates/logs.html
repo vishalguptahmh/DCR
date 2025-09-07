@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Logs - MCP Client</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        .navigation {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navigation a {
+            color: #007bff;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        .navigation a:hover {
+            text-decoration: underline;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .log-container {
+            background: #1e1e1e;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            max-height: 600px;
+            overflow-y: auto;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-radius: 3px;
+        }
+        .log-entry.info {
+            border-left: 3px solid #007bff;
+        }
+        .log-entry.error {
+            border-left: 3px solid #dc3545;
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+        .log-entry.warning {
+            border-left: 3px solid #ffc107;
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+        .log-entry.success {
+            border-left: 3px solid #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+        .log-timestamp {
+            color: #6c757d;
+            font-size: 11px;
+        }
+        .log-component {
+            color: #17a2b8;
+            font-weight: bold;
+        }
+        .log-level {
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .log-level.info {
+            background: #007bff;
+            color: white;
+        }
+        .log-level.error {
+            background: #dc3545;
+            color: white;
+        }
+        .log-level.warning {
+            background: #ffc107;
+            color: black;
+        }
+        .log-level.success {
+            background: #28a745;
+            color: white;
+        }
+        .controls {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-btn {
+            padding: 5px 10px;
+            border: 1px solid #dee2e6;
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .filter-btn.active {
+            background: #007bff;
+            color: white;
+            border-color: #007bff;
+        }
+        .auto-refresh {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .status-indicator.connected {
+            background: #28a745;
+        }
+        .status-indicator.disconnected {
+            background: #dc3545;
+        }
+        .empty-logs {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📜 System Logs</h1>
+            <p>Real-time monitoring of MCP client operations</p>
+        </div>
+
+        <div class="navigation">
+            <div>
+                <a href="{{ url_for('index') }}">← Back to Home</a>
+                <a href="{{ url_for('list_clients') }}">View Clients</a>
+                <a href="{{ url_for('register_client') }}">Register Client</a>
+            </div>
+            <div>
+                <span class="status-indicator connected" id="statusIndicator"></span>
+                <span id="statusText">Connected</span>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div>
+                <strong>Filters:</strong>
+                <button class="filter-btn active" data-level="all">All</button>
+                <button class="filter-btn" data-level="info">Info</button>
+                <button class="filter-btn" data-level="error">Errors</button>
+                <button class="filter-btn" data-level="warning">Warnings</button>
+                <button class="filter-btn" data-level="success">Success</button>
+            </div>
+            <div class="auto-refresh">
+                <input type="checkbox" id="autoRefresh" checked>
+                <label for="autoRefresh">Auto-refresh</label>
+            </div>
+            <div>
+                <button class="btn btn-secondary" onclick="clearLogs()">Clear Logs</button>
+                <button class="btn btn-secondary" onclick="exportLogs()">Export</button>
+            </div>
+        </div>
+
+        <div class="log-container" id="logContainer">
+            <div class="empty-logs" id="emptyLogs">
+                <h3>📭 No logs available</h3>
+                <p>Logs will appear here as you use the MCP client.</p>
+                <p>Try registering a client or making API calls to see logs.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let logs = [];
+        let currentFilter = 'all';
+        let autoRefresh = true;
+
+        // Sample log entries for demonstration
+        const sampleLogs = [
+            {
+                timestamp: new Date().toISOString(),
+                level: 'info',
+                component: 'MCPClient',
+                message: '🔄 FLOW STEP - Client Initialized',
+                details: 'flow_type: discovery, provider: mock'
+            },
+            {
+                timestamp: new Date(Date.now() - 30000).toISOString(),
+                level: 'info',
+                component: 'Discovery',
+                message: '📤 OUTGOING REQUEST - Triggering MCP Discovery',
+                details: 'Method: GET, URL: http://localhost:8001/api/v1/flights'
+            },
+            {
+                timestamp: new Date(Date.now() - 25000).toISOString(),
+                level: 'info',
+                component: 'Discovery',
+                message: '📥 INCOMING RESPONSE - Discovery Trigger Response',
+                details: 'Status: 401, Headers: WWW-Authenticate: Bearer resource_metadata_url="..."'
+            },
+            {
+                timestamp: new Date(Date.now() - 20000).toISOString(),
+                level: 'success',
+                component: 'MCPClient',
+                message: '✅ Client Registration Complete',
+                details: 'client_id: demo-123, client_name: Demo Client'
+            },
+            {
+                timestamp: new Date(Date.now() - 15000).toISOString(),
+                level: 'info',
+                component: 'AuthServer',
+                message: '🔐 Token Request',
+                details: 'grant_type: client_credentials, scope: read write'
+            },
+            {
+                timestamp: new Date(Date.now() - 10000).toISOString(),
+                level: 'success',
+                component: 'AuthServer',
+                message: '🎟️ Token Issued',
+                details: 'expires_in: 3600, scope: read write'
+            }
+        ];
+
+        function formatTimestamp(timestamp) {
+            return new Date(timestamp).toLocaleString();
+        }
+
+        function createLogEntry(log) {
+            return `
+                <div class="log-entry ${log.level}" data-level="${log.level}">
+                    <div>
+                        <span class="log-timestamp">${formatTimestamp(log.timestamp)}</span>
+                        <span class="log-level ${log.level}">${log.level}</span>
+                        <span class="log-component">[${log.component}]</span>
+                        <span class="log-message">${log.message}</span>
+                    </div>
+                    ${log.details ? `<div style="margin-top: 5px; color: #adb5bd; font-size: 12px;">${log.details}</div>` : ''}
+                </div>
+            `;
+        }
+
+        function renderLogs() {
+            const container = document.getElementById('logContainer');
+            const emptyLogs = document.getElementById('emptyLogs');
+            
+            let filteredLogs = logs;
+            if (currentFilter !== 'all') {
+                filteredLogs = logs.filter(log => log.level === currentFilter);
+            }
+
+            if (filteredLogs.length === 0) {
+                emptyLogs.style.display = 'block';
+                container.innerHTML = emptyLogs.outerHTML;
+            } else {
+                const logHtml = filteredLogs.map(createLogEntry).join('');
+                container.innerHTML = logHtml;
+                // Auto-scroll to bottom
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function addLog(level, component, message, details = '') {
+            const log = {
+                timestamp: new Date().toISOString(),
+                level,
+                component,
+                message,
+                details
+            };
+            logs.unshift(log); // Add to beginning
+            
+            // Keep only last 100 logs
+            if (logs.length > 100) {
+                logs = logs.slice(0, 100);
+            }
+            
+            renderLogs();
+        }
+
+        function clearLogs() {
+            if (confirm('Are you sure you want to clear all logs?')) {
+                logs = [];
+                renderLogs();
+            }
+        }
+
+        function exportLogs() {
+            const logText = logs.map(log => 
+                `${log.timestamp} [${log.level.toUpperCase()}] [${log.component}] ${log.message} ${log.details}`
+            ).join('\n');
+            
+            const blob = new Blob([logText], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `mcp-client-logs-${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function setFilter(level) {
+            currentFilter = level;
+            
+            // Update button states
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-level="${level}"]`).classList.add('active');
+            
+            renderLogs();
+        }
+
+        // Initialize with sample logs
+        function initializeLogs() {
+            logs = [...sampleLogs];
+            renderLogs();
+            
+            // Simulate real-time logs
+            if (autoRefresh) {
+                setInterval(() => {
+                    if (Math.random() > 0.7) { // 30% chance every 5 seconds
+                        const levels = ['info', 'success', 'warning', 'error'];
+                        const components = ['MCPClient', 'AuthServer', 'Discovery', 'UnifiedServer'];
+                        const messages = [
+                            '🔄 Processing request',
+                            '📤 Sending HTTP request',
+                            '📥 Received response',
+                            '✅ Operation completed',
+                            '⚠️ Retrying operation',
+                            '❌ Operation failed'
+                        ];
+                        
+                        const level = levels[Math.floor(Math.random() * levels.length)];
+                        const component = components[Math.floor(Math.random() * components.length)];
+                        const message = messages[Math.floor(Math.random() * messages.length)];
+                        
+                        addLog(level, component, message, 'Simulated log entry');
+                    }
+                }, 5000);
+            }
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => setFilter(btn.dataset.level));
+            });
+
+            // Auto-refresh toggle
+            document.getElementById('autoRefresh').addEventListener('change', function() {
+                autoRefresh = this.checked;
+            });
+
+            // Initialize
+            initializeLogs();
+        });
+
+        // Simulate connection status
+        setInterval(() => {
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+            const isConnected = Math.random() > 0.1; // 90% uptime
+            
+            if (isConnected) {
+                indicator.className = 'status-indicator connected';
+                text.textContent = 'Connected';
+            } else {
+                indicator.className = 'status-indicator disconnected';
+                text.textContent = 'Disconnected';
+            }
+        }, 10000);
+    </script>
+</body>
+</html>

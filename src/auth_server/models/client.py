@@ -8,7 +8,7 @@ following RFC 7591 specifications and OAuth 2.1/OpenID Connect standards.
 from enum import Enum
 from typing import List, Optional, Union
 from datetime import datetime
-from pydantic import BaseModel, Field, field_validator, HttpUrl, ConfigDict, AnyUrl
+from pydantic import BaseModel, Field, field_validator, model_validator, HttpUrl, ConfigDict, AnyUrl
 
 
 class GrantType(str, Enum):
@@ -27,6 +27,7 @@ class ResponseType(str, Enum):
     CODE = "code"
     TOKEN = "token"
     ID_TOKEN = "id_token"
+    NONE = "none"  # Added for Keycloak compatibility
     CODE_TOKEN = "code token"
     CODE_ID_TOKEN = "code id_token"
     TOKEN_ID_TOKEN = "token id_token"
@@ -73,8 +74,8 @@ class ClientMetadata(BaseModel):
     """
     
     # Core required fields
-    redirect_uris: List[AnyUrl] = Field(
-        ..., 
+    redirect_uris: Optional[List[AnyUrl]] = Field(
+        default=None, 
         description="Array of redirection URI strings for use in redirect-based flows",
         min_length=1
     )
@@ -161,9 +162,13 @@ class ClientMetadata(BaseModel):
     
     @field_validator('redirect_uris')
     @classmethod
-    def validate_redirect_uris(cls, v):
-        """Ensure redirect_uris is not empty."""
+    def validate_redirect_uris(cls, v, info):
+        """Ensure redirect_uris is not empty, except for client_credentials flow."""
         if not v:
+            # Allow empty redirect_uris for client_credentials flow
+            grant_types = info.data.get('grant_types', [])
+            if grant_types and len(grant_types) == 1 and grant_types[0] == GrantType.CLIENT_CREDENTIALS:
+                return v  # Allow empty redirect_uris for client_credentials
             raise ValueError("redirect_uris cannot be empty")
         return v
     
@@ -177,11 +182,26 @@ class ClientMetadata(BaseModel):
     
     @field_validator('response_types')
     @classmethod
-    def validate_response_types(cls, v):
-        """Ensure response_types is not empty if provided."""
+    def validate_response_types(cls, v, info):
+        """Ensure response_types is not empty if provided, except for client_credentials."""
         if v is not None and not v:
+            # Check if this is for client_credentials only
+            grant_types = info.data.get('grant_types', [])
+            if grant_types and len(grant_types) == 1 and grant_types[0] == GrantType.CLIENT_CREDENTIALS:
+                return v  # Allow empty response_types for client_credentials
             raise ValueError("response_types cannot be empty if provided")
         return v
+    
+    @model_validator(mode='after')
+    def validate_grant_and_response_type_compatibility(self):
+        """Ensure grant_types and response_types are compatible."""
+        if self.grant_types and self.response_types:
+            # For client_credentials grant, response_types should be empty
+            if GrantType.CLIENT_CREDENTIALS in self.grant_types:
+                # If client_credentials is the only grant type, clear response_types
+                if len(self.grant_types) == 1 and self.grant_types[0] == GrantType.CLIENT_CREDENTIALS:
+                    self.response_types = []
+        return self
 
     model_config = ConfigDict(
         use_enum_values=True,
@@ -245,12 +265,99 @@ class ClientRegistrationRequest(ClientMetadata):
         return v
 
 
-class ClientRegistrationResponse(ClientMetadata):
+class ClientRegistrationResponse(BaseModel):
     """
     Client registration response model.
     
     Contains all client metadata plus registration-specific fields.
+    This model is separate from ClientMetadata to avoid inheritance validation issues.
     """
+    
+    # Response-specific fields that allow more flexible validation
+    redirect_uris: Optional[List[AnyUrl]] = Field(
+        default=None,
+        description="Array of redirection URI strings for use in redirect-based flows"
+    )
+    
+    # Core optional fields with defaults
+    grant_types: Optional[List[GrantType]] = Field(
+        default=[GrantType.AUTHORIZATION_CODE],
+        description="Array of OAuth 2.1 grant type strings"
+    )
+    
+    response_types: Optional[List[ResponseType]] = Field(
+        default=[ResponseType.CODE],
+        description="Array of OAuth 2.1 response type strings"
+    )
+    
+    application_type: Optional[ApplicationType] = Field(
+        default=ApplicationType.WEB,
+        description="Kind of the application (web or native)"
+    )
+    
+    token_endpoint_auth_method: Optional[TokenEndpointAuthMethod] = Field(
+        default=TokenEndpointAuthMethod.CLIENT_SECRET_BASIC,
+        description="Authentication method for the token endpoint"
+    )
+    
+    # Client information fields
+    client_name: Optional[str] = Field(
+        default=None,
+        description="Human-readable string name of the client"
+    )
+    
+    client_uri: Optional[HttpUrl] = Field(
+        default=None,
+        description="URL string of a web page providing information about the client"
+    )
+    
+    logo_uri: Optional[HttpUrl] = Field(
+        default=None,
+        description="URL string that references a logo for the client"
+    )
+    
+    scope: Optional[str] = Field(
+        default=None,
+        description="String containing a space-separated list of scope values"
+    )
+    
+    contacts: Optional[List[str]] = Field(
+        default=None,
+        description="Array of strings representing ways to contact people responsible for this client"
+    )
+    
+    # Legal and policy URIs
+    tos_uri: Optional[HttpUrl] = Field(
+        default=None,
+        description="URL string that points to a human-readable terms of service document"
+    )
+    
+    policy_uri: Optional[HttpUrl] = Field(
+        default=None,
+        description="URL string that points to a human-readable privacy policy document"
+    )
+    
+    # JWKS information
+    jwks_uri: Optional[HttpUrl] = Field(
+        default=None,
+        description="URL string referencing the client's JSON Web Key Set document"
+    )
+    
+    jwks: Optional[dict] = Field(
+        default=None,
+        description="Client's JSON Web Key Set document value"
+    )
+    
+    # Software information
+    software_id: Optional[str] = Field(
+        default=None,
+        description="UUID string identifier for the software that comprises the client"
+    )
+    
+    software_version: Optional[str] = Field(
+        default=None,
+        description="Version identifier string for the software that comprises the client"
+    )
     
     # Required response fields
     client_id: str = Field(
@@ -282,6 +389,12 @@ class ClientRegistrationResponse(ClientMetadata):
     client_secret_expires_at: Optional[Union[datetime, int]] = Field(
         default=None,
         description="Time at which the client secret will expire or 0 if it will not expire"
+    )
+    
+    # Additional metadata from provider
+    additional_metadata: Optional[dict] = Field(
+        default=None,
+        description="Additional metadata from the identity provider"
     )
     
     model_config = ConfigDict(

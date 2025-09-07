@@ -85,29 +85,51 @@ class KeycloakIdentityProvider(IdentityProvider):
             # Use the model's serialization to handle URL types properly
             request_data = request.model_dump(exclude_none=True)
             
-            # Build registration payload according to RFC 7591
-            payload = {
-                "client_name": request_data.get("client_name"),
-                "redirect_uris": request_data.get("redirect_uris"),
-                "grant_types": request_data.get("grant_types", ["authorization_code"]),
-                "response_types": request_data.get("response_types", ["code"]),
-                "application_type": request_data.get("application_type", "web"),
-                "token_endpoint_auth_method": request_data.get("token_endpoint_auth_method", "client_secret_basic")
-            }
+            # Build registration payload according to RFC 7591, excluding null/empty values
+            payload = {}
             
-            # Add optional fields
-            for field in ["scope", "contacts", "logo_uri", "client_uri", "policy_uri", "tos_uri"]:
-                if field in request_data and request_data[field] is not None:
-                    payload[field] = request_data[field]
+            # Add required fields only if they have values
+            if request_data.get("client_name"):
+                payload["client_name"] = request_data["client_name"]
+            
+            if request_data.get("redirect_uris"):
+                payload["redirect_uris"] = request_data["redirect_uris"]
+            
+            # Add grant_types with default if not specified
+            payload["grant_types"] = request_data.get("grant_types", ["authorization_code"])
+            
+            # Add response_types with default if not specified  
+            payload["response_types"] = request_data.get("response_types", ["code"])
+            
+            # Add application_type with default
+            payload["application_type"] = request_data.get("application_type", "web")
+            
+            # Add token_endpoint_auth_method with default
+            payload["token_endpoint_auth_method"] = request_data.get("token_endpoint_auth_method", "client_secret_basic")
+            
+            # Add optional fields only if they have non-empty values
+            optional_fields = ["scope", "contacts", "logo_uri", "client_uri", "policy_uri", "tos_uri", "jwks_uri", "jwks", "software_id", "software_version"]
+            for field in optional_fields:
+                value = request_data.get(field)
+                if value is not None and value != "" and value != []:
+                    payload[field] = value
             
             headers = {
                 "Content-Type": "application/json",
                 "Accept": "application/json"
             }
             
-            # Add initial access token if available
-            if self.initial_access_token:
-                headers["Authorization"] = f"Bearer {self.initial_access_token}"
+            # Add initial access token if available (request token takes priority over provider token)
+            token_to_use = request.initial_access_token or self.initial_access_token
+            if token_to_use:
+                headers["Authorization"] = f"Bearer {token_to_use}"
+                logger.debug(f"Using initial access token: {'from request' if request.initial_access_token else 'from provider config'}")
+            else:
+                logger.debug("No initial access token provided - proceeding without Authorization header")
+            
+            # LOG THE EXACT PAYLOAD BEING SENT TO KEYCLOAK
+            logger.info(f"🔐 KEYCLOAK: Sending registration request to {self.registration_endpoint}")
+            logger.debug(f"🔐 KEYCLOAK: Request payload (clean, no nulls): {json.dumps(payload, indent=2)}")
             
             async with aiohttp.ClientSession() as session:
                 async with session.post(
@@ -120,6 +142,7 @@ class KeycloakIdentityProvider(IdentityProvider):
                     if response.status == 201:
                         # Successful registration
                         client_data = await response.json()
+                        logger.info(f"🔐 KEYCLOAK: Raw response from Keycloak: {json.dumps(client_data, indent=2)}")
                         return self._build_registration_response(client_data)
                     elif response.status == 400:
                         try:
@@ -390,6 +413,13 @@ class KeycloakIdentityProvider(IdentityProvider):
         Returns:
             ClientRegistrationResponse: Formatted response
         """
+        # Handle redirect_uris - now that model supports empty arrays, pass them through
+        redirect_uris = client_data.get("redirect_uris", [])
+        grant_types = client_data.get("grant_types", [])
+        
+        logger.info(f"🔐 KEYCLOAK: Processing redirect_uris - grant_types: {grant_types}, redirect_uris: {redirect_uris}")
+        logger.info(f"🔐 KEYCLOAK: Passing redirect_uris as-is to response model: {redirect_uris}")
+        
         return ClientRegistrationResponse(
             client_id=client_data["client_id"],
             client_secret=client_data.get("client_secret"),
@@ -398,10 +428,10 @@ class KeycloakIdentityProvider(IdentityProvider):
             client_id_issued_at=client_data.get("client_id_issued_at"),
             client_secret_expires_at=client_data.get("client_secret_expires_at"),
             client_name=client_data.get("client_name"),
-            redirect_uris=client_data.get("redirect_uris", []),
-            grant_types=client_data.get("grant_types", []),
+            redirect_uris=redirect_uris,
+            grant_types=grant_types,
             response_types=client_data.get("response_types", []),
-            application_type=client_data.get("application_type"),
+            application_type=client_data.get("application_type") or "web",  # Default to "web" if null
             token_endpoint_auth_method=client_data.get("token_endpoint_auth_method"),
             scope=client_data.get("scope"),
             contacts=client_data.get("contacts"),

@@ -10,12 +10,12 @@ DEFAULT_BASE_URL = f"http://localhost:{DEFAULT_PORT}"
 
 # Flask Configuration
 SECRET_KEY_LENGTH = 32
-DEBUG_MODE = True
+DEBUG_MODE = True  # Production setting
 TEMPLATE_FOLDER = "templates"
 STATIC_FOLDER = "static"
 
 # API Server Configuration
-API_SERVER_BASE_URL = "http://localhost:8000"
+API_SERVER_BASE_URL = "http://localhost:8001"
 API_SERVER_DOCS_URL = f"{API_SERVER_BASE_URL}/docs"
 
 # MCP Gateway Configuration  
@@ -42,6 +42,9 @@ HTTP_404_NOT_FOUND = 404
 HTTP_409_CONFLICT = 409
 HTTP_500_INTERNAL_SERVER_ERROR = 500
 
+# current provider
+CURRENT_PROVIDER = "keycloak"
+
 # Provider Configurations
 PROVIDERS = {
     "mock": {
@@ -53,10 +56,10 @@ PROVIDERS = {
     },
     "keycloak": {
         "name": "Keycloak",
-        "authorization_endpoint": "http://localhost:8080/auth/realms/master/protocol/openid-connect/auth",
-        "token_endpoint": "http://localhost:8080/auth/realms/master/protocol/openid-connect/token",
-        "registration_endpoint": "http://localhost:8080/auth/realms/master/clients-registrations/openid-connect",
-        "metadata_url": "http://localhost:8080/auth/realms/master/.well-known/openid_configuration"
+        "authorization_endpoint": "http://localhost:8080/realms/MyRealm/protocol/openid-connect/auth",
+        "token_endpoint": "http://localhost:8080/realms/MyRealm/protocol/openid-connect/token",
+        "registration_endpoint": "http://localhost:8001/register",  # Use our DCR API that delegates to Keycloak
+        "metadata_url": "http://localhost:8080/realms/MyRealm/.well-known/openid_configuration"
     },
     "okta": {
         "name": "Okta",

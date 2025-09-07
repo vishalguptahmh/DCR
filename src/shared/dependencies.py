@@ -36,12 +36,8 @@ def get_identity_provider() -> IdentityProvider:
         # Import here to avoid circular imports
         from src.auth_server.keycloak import KeycloakIdentityProvider
         return KeycloakIdentityProvider("keycloak", provider_config)
-    elif provider_type == "okta":
-        # Import here to avoid circular imports  
-        from src.auth_server.okta import OktaIdentityProvider
-        return OktaIdentityProvider("okta", provider_config)
     else:
-        raise ValueError(f"Unsupported provider type: {provider_type}")
+        raise ValueError(f"Unsupported provider type: {provider_type}. Supported types: mock, keycloak")
 
 
 @lru_cache()

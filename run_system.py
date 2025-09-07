@@ -4,7 +4,7 @@
 ========================================================
 
 This is the MAIN script to run the complete OAuth 2.1 Dynamic Client Registration
-system with Model Context Protocol integration.
+system with Model Context Protocol integration using our UNIFIED ARCHITECTURE.
 
 🔧 HOW TO RUN:
 -------------
@@ -23,18 +23,21 @@ system with Model Context Protocol integration.
 3. Stop the system:
    Press Ctrl+C to gracefully shutdown all components
 
-🏗️ SYSTEM COMPONENTS:
---------------------
-- API Server (DCR): FastAPI server for dynamic client registration (port 8000)
-- MCP Gateway: OAuth-protected API gateway with flight booking (port 8001) 
+🏗️ UNIFIED SYSTEM COMPONENTS:
+-----------------------------
+- Unified Server: Combined DCR + MCP + Flight APIs (port 8001)
 - Auth Server: Mock authorization server for testing (port 8002)
 - MCP Client: Flask UI for client registration and management (port 5001)
 
 🌐 AFTER STARTUP, ACCESS:
 ------------------------
-- DCR API Documentation: http://localhost:8000/docs
 - MCP Client UI: http://localhost:5001
-- MCP Gateway API: http://localhost:8001/docs  
+- Unified Server API: http://localhost:8001/docs  
+- Flight Search: http://localhost:8001/api/flights/search
+- Airports Data: http://localhost:8001/api/airports
+- Client Registration: http://localhost:8001/register
+- OAuth Discovery: http://localhost:8001/.well-known/oauth-protected-resource
+- MCP Capabilities: http://localhost:8001/mcp/capabilities
 - Auth Server (Mock): http://localhost:8002/health
 
 📋 PREREQUISITES:
@@ -46,7 +49,7 @@ system with Model Context Protocol integration.
 
 🔍 TROUBLESHOOTING:
 ------------------
-- Port conflicts: Check if ports 5001, 8000, 8001, 8002 are available
+- Port conflicts: Check if ports 5001, 8001, 8002 are available
 - Import errors: Ensure you're in the DCR project root directory
 - Keycloak issues: Run 'python scripts/test_keycloak_integration.py'
 """
@@ -60,9 +63,8 @@ from threading import Thread
 from pathlib import Path
 
 # Import constants from each component
-from src.api_server.constants import DEFAULT_PORT as API_SERVER_PORT
+from src.unified_server.constants import DEFAULT_PORT as UNIFIED_SERVER_PORT
 from src.auth_server.constants import DEFAULT_PORT as AUTH_SERVER_PORT
-from src.mcp_server.constants import DEFAULT_PORT as MCP_SERVER_PORT
 from src.mcp_client.constants import DEFAULT_PORT as MCP_CLIENT_PORT
 
 # Colors for output
@@ -100,13 +102,12 @@ def run_component(name: str, script_path: str, port: int, color: str):
 
 def main():
     """Start all system components."""
-    print(f"{BOLD}🌟 OAuth 2.1 Dynamic Client Registration + MCP System{ENDC}")
-    print(f"{BOLD}=" * 60 + f"{ENDC}")
+    print(f"{BOLD}🌟 OAuth 2.1 Dynamic Client Registration + MCP System (UNIFIED){ENDC}")
+    print(f"{BOLD}=" * 70 + f"{ENDC}")
     
     components = [
         ("Auth Server", "src/auth_server/run_auth.py", AUTH_SERVER_PORT, YELLOW),
-        ("API Server", "src/api_server/run_api.py", API_SERVER_PORT, BLUE), 
-        ("MCP Server", "src/mcp_server/run_server.py", MCP_SERVER_PORT, GREEN),
+        ("Unified Server", "src/unified_server/run_unified_server.py", UNIFIED_SERVER_PORT, GREEN), 
         ("MCP Client", "src/mcp_client/run_client.py", MCP_CLIENT_PORT, '\033[95m'),  # Purple
     ]
     
@@ -121,14 +122,19 @@ def main():
             )
             thread.start()
             threads.append(thread)
-            time.sleep(1)  # Stagger startup
+            time.sleep(2)  # Stagger startup - give more time for unified server
             
         print(f"\n{GREEN}{BOLD}✅ All components started!{ENDC}")
-        print(f"\n{BOLD}Access Points:{ENDC}")
-        print(f"🌐 MCP Client UI:      http://localhost:{MCP_CLIENT_PORT}")
-        print(f"🔧 API Server (DCR):   http://localhost:{API_SERVER_PORT}")  
-        print(f"🛡️ MCP Gateway:        http://localhost:{MCP_SERVER_PORT}")
-        print(f"🔐 Mock Auth Server:   http://localhost:{AUTH_SERVER_PORT}")
+        print(f"\n{BOLD}🌐 Access Points:{ENDC}")
+        print(f"� MCP Client UI:           http://localhost:{MCP_CLIENT_PORT}")
+        print(f"� Unified Server API:      http://localhost:{UNIFIED_SERVER_PORT}/docs")  
+        print(f"✈️  Flight Search:           http://localhost:{UNIFIED_SERVER_PORT}/api/flights/search")
+        print(f"🏢 Airports Data:           http://localhost:{UNIFIED_SERVER_PORT}/api/airports")
+        print(f"📝 Client Registration:     http://localhost:{UNIFIED_SERVER_PORT}/register")
+        print(f"🔍 OAuth Discovery:         http://localhost:{UNIFIED_SERVER_PORT}/.well-known/oauth-protected-resource")
+        print(f"� MCP Capabilities:        http://localhost:{UNIFIED_SERVER_PORT}/mcp/capabilities")
+        print(f"🔐 Mock Auth Server:        http://localhost:{AUTH_SERVER_PORT}/health")
+        print(f"\n{BOLD}🎉 UNIFIED ARCHITECTURE - All APIs on port {UNIFIED_SERVER_PORT}!{ENDC}")
         print(f"\n{YELLOW}Press Ctrl+C to stop all components{ENDC}")
         
         # Keep main thread alive

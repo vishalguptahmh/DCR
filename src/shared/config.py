@@ -26,10 +26,10 @@ class Settings(BaseSettings):
     
     # Server settings
     host: str = Field(default="0.0.0.0", description="Server host")
-    port: int = Field(default=8000, description="Server port")
+    port: int = Field(default=8001, description="Server port")
     
     # Provider settings - SIMPLIFIED: Only configure base URL and realm
-    provider_type: str = Field(default="mock", description="Identity provider type (mock, keycloak, okta)")
+    provider_type: str = Field(default="mock", description="Identity provider type (mock, keycloak)")
     
     # Keycloak settings - ONLY THESE TWO FIELDS NEEDED!
     keycloak_base_url: str = Field(default="http://localhost:8080", description="Keycloak base URL (e.g., http://localhost:8080)")
@@ -40,10 +40,6 @@ class Settings(BaseSettings):
     keycloak_admin_username: Optional[str] = Field(default=None, description="Keycloak admin username")
     keycloak_admin_password: Optional[str] = Field(default=None, description="Keycloak admin password")
     keycloak_admin_client_id: str = Field(default="admin-cli", description="Keycloak admin client ID")
-    
-    # Okta settings
-    okta_api_token: Optional[str] = Field(default=None, description="Okta API token")
-    okta_org_url: Optional[str] = Field(default=None, description="Okta organization URL")
     
     # Legacy fields for backward compatibility (deprecated)
     provider_url: Optional[str] = Field(default=None, description="[DEPRECATED] Use keycloak_base_url instead")
@@ -104,6 +100,7 @@ class Settings(BaseSettings):
         env_prefix = "DCR_"
         env_file = ".env"
         case_sensitive = False
+        extra = "allow"  # Allow extra fields from environment
 
 
 @lru_cache()
@@ -139,15 +136,9 @@ def get_provider_config(settings: Settings) -> Dict[str, Any]:
             "admin_password": settings.keycloak_admin_password,
             "admin_client_id": settings.keycloak_admin_client_id,
         }
-    elif provider_type == "okta":
-        return {
-            "type": provider_type,
-            "api_token": settings.okta_api_token,
-            "org_url": settings.okta_org_url,
-        }
     else:  # mock provider
         return {
             "type": "mock",
-            "url": settings.provider_url or "http://localhost:8000",
+            "url": settings.provider_url or "http://localhost:8001",
             "realm": settings.provider_realm or "test",
         }

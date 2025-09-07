@@ -81,10 +81,10 @@ class ClientRegistrationService:
         
         try:
             # Delegate to provider
-            logger.info(f"Delegating registration to provider: {self.provider.name}")
+            logger.info(f"🔄 REGISTRATION SERVICE: Delegating to {self.provider.name} for credential generation...")
             response = await self.provider.register_client(request)
             
-            logger.info(f"Successfully registered client: {response.client_id}")
+            logger.info(f"✅ REGISTRATION SERVICE: {self.provider.name} completed registration for client: {response.client_id}")
             logger.debug(f"Registration response: {response.model_dump_json(indent=2)}")
             logger.info(f"*** REGISTRATION SERVICE: Client registration completed successfully ***")
             return response
@@ -217,10 +217,11 @@ class ClientRegistrationService:
             InvalidRequestError: If request is invalid
         """
         # Check redirect URIs for flows that require them
-        requires_redirect_uris = self._requires_redirect_uris(
-            request.grant_types or [GrantType.AUTHORIZATION_CODE],
-            request.response_types or [ResponseType.CODE]
-        )
+        # Use actual values, not defaults for validation
+        grant_types = request.grant_types if request.grant_types is not None else [GrantType.AUTHORIZATION_CODE]
+        response_types = request.response_types if request.response_types is not None else [ResponseType.CODE]
+        
+        requires_redirect_uris = self._requires_redirect_uris(grant_types, response_types)
         
         if requires_redirect_uris and (not request.redirect_uris or len(request.redirect_uris) == 0):
             raise InvalidRequestError(
@@ -228,10 +229,7 @@ class ClientRegistrationService:
             )
         
         # Validate grant type and response type compatibility
-        self._validate_grant_response_compatibility(
-            request.grant_types or [GrantType.AUTHORIZATION_CODE],
-            request.response_types or [ResponseType.CODE]
-        )
+        self._validate_grant_response_compatibility(grant_types, response_types)
         
         # Validate redirect URIs format if provided
         if request.redirect_uris:

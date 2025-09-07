@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing Registration - MCP</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #007bff;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            color: #0c5460;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 10px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .hidden {
+            display: none;
+        }
+        .log-output {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 20px 0;
+            text-align: left;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Processing Client Registration</h1>
+        
+        <div id="processing" class="status">
+            <div class="spinner"></div>
+            <p><strong>Registering your MCP client...</strong></p>
+            <p id="statusMessage">Initializing registration process...</p>
+        </div>
+
+        <div id="success" class="status success hidden">
+            <h2>✅ Registration Successful!</h2>
+            <p id="successMessage"></p>
+            <div>
+                <a href="#" id="viewClientLink" class="btn">View Client Details</a>
+                <a href="{{ url_for('register_client') }}" class="btn btn-secondary">Register Another</a>
+                <a href="{{ url_for('list_clients') }}" class="btn btn-secondary">View All Clients</a>
+            </div>
+        </div>
+
+        <div id="error" class="status error hidden">
+            <h2>❌ Registration Failed</h2>
+            <p id="errorMessage"></p>
+            <div>
+                <a href="{{ url_for('register_client') }}" class="btn">Try Again</a>
+                <a href="{{ url_for('view_logs') }}" class="btn btn-secondary">View Logs</a>
+            </div>
+        </div>
+
+        <div class="log-output">
+            <strong>Registration Log:</strong>
+            <div id="logOutput">Starting registration process...\n</div>
+        </div>
+    </div>
+
+    <script>
+        let logLines = ['Starting registration process...'];
+        
+        function updateLog(message) {
+            logLines.push(message);
+            document.getElementById('logOutput').textContent = logLines.join('\n');
+            // Auto-scroll to bottom
+            const logOutput = document.getElementById('logOutput');
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+        
+        function updateStatus(message) {
+            document.getElementById('statusMessage').textContent = message;
+            updateLog(`[STATUS] ${message}`);
+        }
+        
+        function showSuccess(clientId, message) {
+            document.getElementById('processing').classList.add('hidden');
+            document.getElementById('success').classList.remove('hidden');
+            document.getElementById('successMessage').textContent = message;
+            document.getElementById('viewClientLink').href = `/client/${clientId}`;
+            updateLog(`[SUCCESS] Registration completed successfully`);
+        }
+        
+        function showError(error) {
+            document.getElementById('processing').classList.add('hidden');
+            document.getElementById('error').classList.remove('hidden');
+            document.getElementById('errorMessage').textContent = error;
+            updateLog(`[ERROR] ${error}`);
+        }
+        
+        // Start registration process
+        async function startRegistration() {
+            try {
+                updateStatus('Sending registration request...');
+                
+                const response = await fetch('/api/register_async', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showSuccess(result.client_id, result.message);
+                } else {
+                    showError(result.error || 'Unknown error occurred');
+                }
+                
+            } catch (error) {
+                showError(`Network error: ${error.message}`);
+            }
+        }
+        
+        // Simulate status updates (in real implementation, these could come from WebSocket or polling)
+        function simulateProgress() {
+            const steps = [
+                'Validating configuration...',
+                'Connecting to authorization server...',
+                'Performing discovery (if needed)...',
+                'Registering client credentials...',
+                'Obtaining initial access token...',
+                'Finalizing registration...'
+            ];
+            
+            let currentStep = 0;
+            const interval = setInterval(() => {
+                if (currentStep < steps.length) {
+                    updateStatus(steps[currentStep]);
+                    currentStep++;
+                } else {
+                    clearInterval(interval);
+                    startRegistration();
+                }
+            }, 1000);
+        }
+        
+        // Start the process when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add small delay to show the UI before starting
+            setTimeout(simulateProgress, 500);
+        });
+    </script>
+</body>
+</html>

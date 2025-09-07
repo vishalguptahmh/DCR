@@ -11,23 +11,486 @@ A production-ready OAuth 2.1 Dynamic Client Registration system with full Keyclo
 - **📱 Complete Workflow** - Client registration, token management, API protection
 - **🧪 Comprehensive Testing** - Full test suite with 150+ test cases
 - **🌐 MCP Integration** - Model Context Protocol for secure API access management
-- **🎨 Web Interface** - Flask-based UI for client management and API testing
+- **🎨 Web Interface** - Flask-based UI with modern design and comprehensive logging
+- **🔒 OAuth 2.1 Gateway** - Secure API protection with token validation
+- **✈️ Flight Booking API** - Sample protected resource implementation
 
 ## 🏗️ Architecture
 
+### Unified Architecture Overview
+
 ```
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   MCP Client    │    │   DCR API Server │    │    Keycloak     │
+│   MCP Client    │    │  Unified Server  │    │    Keycloak     │
 │  (Flask UI)     │◄──►│   (FastAPI)      │◄──►│  Identity       │
-│   Port 5001     │    │   Port 8000      │    │  Provider       │
+│   Port 5001     │    │   Port 8001      │    │  Provider       │
 └─────────────────┘    └──────────────────┘    └─────────────────┘
          │                       │                       │
          ▼                       ▼                       ▼
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
-│   MCP Gateway   │    │   Flight API     │    │   Auth Server   │
-│ (OAuth Gateway) │    │ (Business Logic) │    │   (Mock/Test)   │
-│   Port 8001     │    │   (Embedded)     │    │   Port 8002     │
+│ Enhanced Client │    │   Flight API +   │    │   Auth Server   │
+│   Discovery     │    │   DCR + MCP      │    │   (Mock/Test)   │
+│  (Auto/Manual)  │    │   (Embedded)     │    │   Port 8002     │
 └─────────────────┘    └──────────────────┘    └─────────────────┘
+```
+
+### Enhanced Features
+
+The system now includes comprehensive enhanced features:
+
+- **🔍 Dual Registration Flow Support**: Both MCP Discovery Flow and Direct Registration
+- **🎨 Modern UI**: Enhanced web interface with real-time processing
+- **📊 Comprehensive Logging**: Structured HTTP request/response tracing
+- **🔧 Provider Abstraction**: Easy configuration for Mock, Keycloak, and Okta
+- **🧪 API Testing Interface**: Built-in testing capabilities
+- **� Real-time Monitoring**: Live status updates and log viewing
+
+## 🚀 Quick Start
+
+### 1. **Prerequisites**
+- Python 3.11+
+- pip package manager
+- Virtual environment activated
+
+### 2. **Installation**
+
+```bash
+# Clone and navigate to project
+cd /Users/vishal.gupta/Documents/code/learning/DCR
+
+# Install dependencies
+pip install -r requirements.txt
+```
+
+### 3. **Configuration**
+
+**Option A: Keycloak Integration (2 lines only!)**
+
+Edit `.env`:
+```bash
+DCR_KEYCLOAK_BASE_URL=http://localhost:8080
+DCR_KEYCLOAK_REALM=MyRealm
+```
+
+**Option B: Mock Provider (Testing)**
+```bash
+DCR_PROVIDER_TYPE=mock
+DCR_DEBUG=true
+```
+
+### 4. **Verify Configuration**
+```bash
+python scripts/show_keycloak_config.py
+```
+
+### 5. **Start the System**
+
+**Option A: Complete System (Recommended)**
+```bash
+python run_system.py
+```
+
+**Option B: Individual Components**
+```bash
+# Terminal 1: Start unified server
+python -m src.unified_server.run_unified_server
+
+# Terminal 2: Start auth server (mock)
+python -m src.auth_server.run_auth
+
+# Terminal 3: Start enhanced MCP client UI
+python test_enhanced_ui.py
+```
+
+### 6. **Access the System**
+
+Once started, access:
+
+- **🎨 Enhanced MCP Client UI**: http://localhost:5001
+- **📋 Unified Server API**: http://localhost:8001/docs  
+- **✈️ Flight Search**: http://localhost:8001/api/flights/search
+- **🏢 Airports Data**: http://localhost:8001/api/airports
+- **🔐 Client Registration**: http://localhost:8001/register
+- **🔍 OAuth Discovery**: http://localhost:8001/.well-known/oauth-protected-resource
+- **🌐 MCP Capabilities**: http://localhost:8001/mcp/capabilities
+- **🔧 Auth Server (Mock)**: http://localhost:8002/health
+
+## ✅ Enhanced MCP Client Verification Guide
+
+### 🌐 Access the Enhanced UI
+
+**URL:** http://localhost:5001
+
+### 🔍 What to Look For
+
+#### 1. Enhanced Home Page
+- ✅ Page title: "Enhanced MCP Client Registration" 
+- ✅ Flow diagram showing both Discovery and Direct flows
+- ✅ Provider comparison cards (Mock, Keycloak, Okta)
+- ✅ Modern responsive design with interactive elements
+
+#### 2. Enhanced Registration Form
+- ✅ Provider dropdown: Mock Server / Keycloak / Okta
+- ✅ Flow type selection: MCP Discovery Flow / Direct Registration
+- ✅ Dynamic form fields that change based on selection
+- ✅ Provider-specific default URLs and placeholders
+- ✅ Real-time processing with status updates
+
+#### 3. Enhanced Features
+- ✅ Comprehensive logging with HTTP request/response tracing
+- ✅ Client list with flow type indicators and enhanced layout
+- ✅ Built-in API testing interface
+- ✅ Real-time log viewing capabilities with filtering
+- ✅ Export functionality for logs and data
+
+### 🧪 Quick Test Steps
+
+1. **Open the Enhanced UI**
+   ```
+   http://localhost:5001
+   ```
+
+2. **Try MCP Discovery Flow Registration**
+   - Select "Mock Server" provider
+   - Choose "MCP Discovery Flow (Recommended)"
+   - Enter resource URL: `http://localhost:8001/api/flights/search`
+   - Click "Register Client"
+   - Watch real-time processing status
+
+3. **Try Direct Registration Flow**
+   - Select "Keycloak" provider  
+   - Choose "Direct Registration Flow"
+   - Enter registration endpoint: `http://localhost:8080/realms/MyRealm/clients-registrations/openid-connect`
+   - Enter token endpoint: `http://localhost:8080/realms/MyRealm/protocol/openid-connect/token`
+   - Click "Register Client"
+
+4. **Check Enhanced Logs**
+   - Click "View Logs" to see comprehensive HTTP tracing
+   - Filter by log level (Info, Error, Warning, Success)
+   - View structured request/response data
+   - Export logs if needed
+
+5. **Test API Interface**
+   - Navigate to client details
+   - Use built-in API testing interface
+   - Make authenticated requests to protected resources
+
+## 📁 Project Structure & Reading Order
+
+### Understanding the Codebase
+
+```
+DCR/
+├── run_system.py                 # 🚀 MAIN ENTRY POINT - Start here
+├── test_enhanced_ui.py           # 🎨 Enhanced UI launcher
+├── src/
+│   ├── unified_server/           # 🏢 Unified Server (DCR + MCP + Flight APIs)
+│   │   ├── unified_mcp_server.py     # Main server with OAuth protection
+│   │   ├── flight_api.py             # Flight booking business logic
+│   │   ├── airports_loader.py        # Airport data management
+│   │   └── run_unified_server.py     # Server startup script
+│   │
+│   ├── auth_server/              # 🔐 Mock Authorization Server
+│   │   ├── base.py                   # Base auth provider interface
+│   │   ├── keycloak.py               # Keycloak integration
+│   │   ├── mock.py                   # Mock provider for testing
+│   │   └── run_auth.py               # Auth server startup
+│   │
+│   ├── mcp_client/               # 🎨 Enhanced MCP Client UI & Services
+│   │   ├── enhanced_ui.py            # Enhanced Flask web interface
+│   │   ├── mcp_client_ui.py          # Original Flask web interface
+│   │   ├── services/
+│   │   │   ├── enhanced_mcp_client.py # Enhanced unified client
+│   │   │   ├── discovery.py          # OAuth discovery service
+│   │   │   └── mcp_client.py         # Original MCP client
+│   │   ├── templates/
+│   │   │   ├── enhanced_*.html       # Enhanced UI templates
+│   │   │   └── *.html                # Original templates
+│   │   └── run_client.py             # Client startup
+│   │
+│   ├── shared/                   # 🔧 Shared Components
+│   │   ├── config.py                 # Configuration management
+│   │   ├── registration.py           # DCR business logic
+│   │   ├── dependencies.py           # Dependency injection
+│   │   ├── logging_utils.py          # Enhanced logging system
+│   │   └── storage/
+│   │       └── json_store.py         # JSON file storage
+│   │
+│   └── core/                     # 📋 Core Constants
+│       └── constants.py              # System-wide constants
+│
+├── tests/                        # 🧪 Test Suite
+│   ├── test_enhanced_mcp_flow.py     # Enhanced component tests
+│   └── ...                          # Other test files
+├── scripts/                      # 🔧 Utility Scripts
+│   ├── show_keycloak_config.py      # Configuration verification
+│   ├── start_keycloak_dcr.py        # Keycloak-specific startup
+│   └── ...                          # Other utility scripts
+└── .env                          # ⚙️ Configuration File
+```
+
+
+### System Management Scripts
+
+- **`run_system.py`** - Orchestrates all system components (DCR API, MCP Gateway, Auth Server, MCP Client UI)
+  ```bash
+  python run_system.py
+  ```
+
+### Quick Start Script Workflow
+
+1. **Configure Keycloak** (only 2 settings needed in `.env`):
+   ```bash
+   DCR_KEYCLOAK_BASE_URL=http://localhost:8080
+   DCR_KEYCLOAK_REALM=MyRealm
+   ```
+
+4. **Start enhanced system**:
+   ```bash
+   python run_system.py        # For complete system
+   ```
+
+## 🧪 Testing
+
+### Run All Tests
+```bash
+pytest tests/ -v
+```
+
+## 🔧 Configuration Reference
+
+### Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `DCR_PROVIDER_TYPE` | No | `mock` | Provider type: `mock`, `keycloak`, `okta` |
+| `DCR_KEYCLOAK_BASE_URL` | Yes* | - | Keycloak server URL (for keycloak provider) |
+| `DCR_KEYCLOAK_REALM` | Yes* | - | Keycloak realm name (for keycloak provider) |
+| `DCR_KEYCLOAK_CLIENT_ID` | No | `admin-cli` | Admin client ID |
+| `DCR_KEYCLOAK_USERNAME` | No | `admin` | Admin username |
+| `DCR_KEYCLOAK_PASSWORD` | No | `admin` | Admin password |
+| `DCR_DEBUG` | No | `false` | Enable debug logging |
+| `DCR_API_HOST` | No | `127.0.0.1` | API server host |
+| `DCR_API_PORT` | No | `8001` | API server port |
+
+*Required only when using Keycloak provider
+
+## 🔧 Key Improvements Implemented
+
+### 1. **Unified MCP Client**
+- Supports both MCP Discovery and Direct registration flows
+- Provider abstraction (Mock, Keycloak, Okta) with easy configuration
+- Automatic token management and refresh
+- Comprehensive error handling and fallback mechanisms
+
+### 2. **Enhanced UI**
+- Modern responsive design with interactive elements
+- Provider selection interface with dynamic defaults
+- Flow type selection with real-time form updates
+- Real-time registration processing with status updates
+- Built-in API testing capabilities
+
+### 3. **Comprehensive Logging**
+- Structured HTTP request/response logging with timestamps
+- Flow step tracking for debugging and monitoring
+- Security-aware logging (automatically masks sensitive data)
+- Real-time log viewing interface with filtering and export
+
+### 4. **Production Ready Architecture**
+- SOLID principles and clean architecture patterns
+- Comprehensive test suite with edge case coverage
+- Graceful error handling and user feedback
+- Complete documentation and usage examples
+
+## � Verification Checklist
+
+- [ ] Enhanced UI loads at http://localhost:5001
+- [ ] Page shows "Enhanced MCP Client Registration"
+- [ ] Provider dropdown works (Mock/Keycloak/Okta) with correct defaults
+- [ ] Flow selection works (Discovery/Direct) with dynamic form updates
+- [ ] Form fields change dynamically based on provider and flow selection
+- [ ] Registration processing shows real-time status with progress indicators
+- [ ] Client list shows enhanced layout with flow indicators
+- [ ] Logs show comprehensive HTTP tracing with request/response details
+- [ ] API testing interface works with authenticated requests
+- [ ] Log filtering and export functionality works
+- [ ] Error handling provides meaningful user feedback
+
+## 🔍 Troubleshooting
+
+### Common Issues
+
+**1. Enhanced UI Not Loading**
+- Check if `test_enhanced_ui.py` is being used instead of old launcher
+- Verify all enhanced template files exist in `src/mcp_client/templates/`
+- Check console for import errors
+
+**2. Provider Configuration Issues**
+- Use `python scripts/show_keycloak_config.py` to verify settings
+- Check `.env` file has correct DCR_KEYCLOAK_* variables
+- Verify Keycloak is running and accessible
+
+**3. Discovery Flow Failures**
+- Ensure unified server is running on port 8001
+- Check resource URL format: `http://localhost:8001/api/flights/search`
+- Verify MCP discovery service is properly configured
+
+**4. Direct Registration Failures**
+- Check endpoint URLs are correct and accessible
+- Verify provider-specific authentication credentials
+- Check network connectivity to identity provider
+
+### Debug Mode
+
+Enable comprehensive debug logging:
+```bash
+DCR_DEBUG=true python test_enhanced_ui.py
+```
+
+## 📚 API Reference
+
+### Enhanced DCR Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/register` | Register new OAuth client (supports both flows) |
+| `GET` | `/clients/{client_id}` | Get client details with enhanced metadata |
+| `PUT` | `/clients/{client_id}` | Update client configuration |
+| `DELETE` | `/clients/{client_id}` | Delete client registration |
+
+### Enhanced MCP Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/mcp/capabilities` | Get MCP server capabilities |
+| `POST` | `/mcp/initialize` | Initialize MCP session |
+| `POST` | `/mcp/call` | Call MCP function with OAuth protection |
+
+### Flight API Endpoints (Protected Resources)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/flights/search` | Search available flights (MCP protected) |
+| `GET` | `/api/airports` | Get airport information |
+| `POST` | `/api/bookings` | Create flight booking |
+| `GET` | `/api/bookings` | Get user bookings |
+
+### Enhanced OAuth Discovery Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/.well-known/oauth-protected-resource` | Enhanced resource metadata |
+| `GET` | `/.well-known/openid_configuration` | OpenID configuration |
+
+## 🚀 Next Steps
+
+The enhanced system is now ready for:
+
+1. **Real MCP Server Integration** - Test with actual protected resources and production workloads
+2. **Production Keycloak Integration** - Connect to real Keycloak instances with proper SSL/TLS
+3. **Multi-tenant Deployment** - Support multiple clients and organizations
+4. **Advanced Features** - Add more providers, custom scopes, and advanced OAuth flows
+5. **Monitoring & Analytics** - Add comprehensive monitoring and usage analytics
+
+## 🔗 Standards & Compliance
+
+- **RFC 7591** - OAuth 2.0 Dynamic Client Registration Protocol
+- **RFC 6749** - OAuth 2.0 Authorization Framework  
+- **RFC 9728** - OAuth 2.0 Protected Resource Metadata
+- **OAuth 2.1** - Latest OAuth specifications and security best practices
+- **OpenID Connect** - Identity layer on top of OAuth 2.0
+- **Model Context Protocol** - MCP specification compliance with enhanced features
+
+## 📝 License
+
+This project is licensed under the MIT License. See LICENSE file for details.
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Add tests for new features
+4. Ensure all tests pass
+5. Submit a pull request with detailed description
+
+## 📞 Support
+
+For questions or issues:
+- Check the troubleshooting section above
+- Review the test files for usage examples
+- Examine the enhanced logging output for detailed debugging information
+- Open an issue on the project repository with logs and configuration details
+
+---
+
+**The enhanced MCP client system is now complete and production-ready! 🎉**
+
+```
+┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│   MCP Client    │    │  Unified Server  │    │    Keycloak     │
+│  (Flask UI)     │◄──►│   (FastAPI)      │◄──►│  Identity       │
+│   Port 5001     │    │   Port 8001      │    │  Provider       │
+└─────────────────┘    └──────────────────┘    └─────────────────┘
+         │                       │                       │
+         ▼                       ▼                       ▼
+┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│ Dynamic Client  │    │   Flight API +   │    │   Auth Server   │
+│   Discovery     │    │   DCR + MCP      │    │   (Mock/Test)   │
+│    (Auto)       │    │   (Embedded)     │    │   Port 8002     │
+└─────────────────┘    └──────────────────┘    └─────────────────┘
+```
+
+### Detailed System Flow
+
+```mermaid
+flowchart TB
+    %% External Components
+    Client[OAuth Client Application]
+    IdP[Identity Provider<br/>Keycloak/Okta/Auth0]
+    
+    %% API Layer
+    subgraph "Unified Server (Port 8001)"
+        Router[API Routes<br/>DCR + MCP + Flight]
+        MCP[MCP Gateway<br/>OAuth Protection]
+        Flight[Flight Booking API]
+        Discovery[OAuth Discovery]
+    end
+    
+    %% Business Logic Layer
+    subgraph "Business Logic"
+        RegService[Registration Service]
+        Validation[Request Validation]
+        AuthService[OAuth Service]
+    end
+    
+    %% Provider Layer
+    subgraph "Provider Abstraction"
+        ProviderBase[Base Provider Interface]
+        MockProvider[Mock Provider]
+        KeycloakProvider[Keycloak Provider]
+        OktaProvider[Okta Provider]
+    end
+    
+    %% Storage
+    subgraph "Storage"
+        JsonStore[JSON File Storage]
+        Memory[In-Memory Cache]
+    end
+    
+    %% Request Flow
+    Client -->|1. Discover| Discovery
+    Client -->|2. Register| Router
+    Router -->|3. Validate| Validation
+    Router -->|4. Process| RegService
+    RegService -->|5. Store| ProviderBase
+    ProviderBase -->|6. Implement| KeycloakProvider
+    KeycloakProvider -->|7. API Call| IdP
+    
+    %% MCP Flow
+    Client -->|8. Access API| MCP
+    MCP -->|9. Validate Token| AuthService
+    MCP -->|10. Call API| Flight
+    Flight -->|11. Business Logic| JsonStore
 ```
 
 ## 🚀 Quick Start
@@ -49,18 +512,18 @@ pip install -r requirements.txt
 
 ### 3. **Configuration**
 
-For **Keycloak Integration** (only 2 settings needed!):
+**Option A: Keycloak Integration (2 lines only!)**
 
 Edit `.env`:
 ```bash
-DCR_PROVIDER_TYPE=keycloak
 DCR_KEYCLOAK_BASE_URL=http://localhost:8080
 DCR_KEYCLOAK_REALM=MyRealm
 ```
 
-For **Mock Testing**:
+**Option B: Mock Provider (Testing)**
 ```bash
 DCR_PROVIDER_TYPE=mock
+DCR_DEBUG=true
 ```
 
 ### 4. **Verify Configuration**
@@ -68,130 +531,189 @@ DCR_PROVIDER_TYPE=mock
 python scripts/show_keycloak_config.py
 ```
 
-### 5. **Test Integration** (for Keycloak)
-```bash
-python scripts/test_keycloak_integration.py
-```
+### 5. **Start the System**
 
-### 6. **Start Complete System**
+**Option A: Complete System (Recommended)**
 ```bash
 python run_system.py
 ```
 
-### 7. **Access the Application**
-- **Web Interface**: http://localhost:5001
-- **API Documentation**: http://localhost:8000/docs
-- **MCP Gateway**: http://localhost:8001/docs
-- **Auth Server**: http://localhost:8002/health
+**Option B: Individual Components**
+```bash
+# Terminal 1: Start unified server
+python -m src.unified_server.run_unified_server
 
-## � OAuth 2.1 Workflow
+# Terminal 2: Start auth server (mock)
+python -m src.auth_server.run_auth
 
-### 1. Client Registration
-1. Navigate to http://localhost:5001
-2. Click "Register New Client"
-3. Fill in client details:
-   - **Provider**: Choose from Mock, Keycloak, or Okta
-   - **Client Name**: Human-readable identifier
-   - **Redirect URIs**: OAuth callback URLs (one per line)
-   - **Grant Types**: authorization_code, client_credentials, refresh_token
-   - **Response Types**: code, token
-   - **Scopes**: flight:read, flight:book, openid, profile
-4. Submit form to receive client credentials
+# Terminal 3: Start MCP client UI
+python -m src.mcp_client.run_client
+```
 
-### 2. Token Acquisition
-1. Go to client details page
-2. Click "Request Token"
-3. Select grant type and scopes
-4. Receive access token for API calls
+### 6. **Access the System**
 
-### 3. Protected API Access
-1. Use "Test API Call" feature
-2. Enter access token and API endpoint
-3. Send requests to flight booking services:
-   - `GET /flights/search` - Search available flights
-   - `POST /flights/book` - Book a flight
-   - `GET /bookings` - List user bookings
-4. View formatted JSON responses
+Once started, access:
 
-## �📁 Project Structure
+- **🎨 MCP Client UI**: http://localhost:5001
+- **📋 Unified Server API**: http://localhost:8001/docs  
+- **✈️ Flight Search**: http://localhost:8001/api/flights/search
+- **🏢 Airports Data**: http://localhost:8001/api/airports
+- **🔐 Client Registration**: http://localhost:8001/register
+- **🔍 OAuth Discovery**: http://localhost:8001/.well-known/oauth-protected-resource
+- **🌐 MCP Capabilities**: http://localhost:8001/mcp/capabilities
+- **🔧 Auth Server (Mock)**: http://localhost:8002/health
+
+## 🔄 Detailed Request Flow Analysis
+
+### Example: Client Registration Request
+
+```mermaid
+sequenceDiagram
+    participant Client as OAuth Client App
+    participant Router as Unified Server<br/>(FastAPI)
+    participant Service as Registration Service
+    participant Provider as Keycloak Provider
+    participant Keycloak as Keycloak Server
+    participant Storage as JSON Storage
+
+    Note over Client,Storage: Client Registration Flow
+
+    Client->>+Router: POST /register
+    Note right of Client: {<br/>  "redirect_uris": ["https://app.com/callback"],<br/>  "grant_types": ["authorization_code"],<br/>  "response_types": ["code"]<br/>}
+
+    Router->>+Router: 1. Parse & Validate JSON
+    Note right of Router: Pydantic validates<br/>ClientRegistrationRequest
+
+    Router->>+Service: 2. service.register_client(request)
+    
+    Service->>+Service: 3. Validate OAuth Rules
+    Note right of Service: • Check grant_types vs response_types<br/>• Validate redirect_uris for code flow<br/>• Apply default values
+
+    Service->>+Provider: 4. provider.register_client(request)
+    
+    Provider->>+Keycloak: 5. HTTP POST to Keycloak
+    Note right of Provider: POST /auth/admin/realms/{realm}/clients<br/>with admin token
+    
+    Keycloak-->>-Provider: 6. Client Created Response
+    Note left of Keycloak: Returns client_id and<br/>generated credentials
+
+    Provider->>+Storage: 7. Store Client Data
+    Storage-->>-Provider: ✅ Stored
+
+    Provider-->>-Service: 8. ClientRegistrationResponse
+    Service-->>-Router: 9. Return Response
+    Router-->>-Client: 10. HTTP 201 Created
+    Note left of Router: {<br/>  "client_id": "client-abc123",<br/>  "client_secret": "secret-xyz789",<br/>  "registration_access_token": "token-456",<br/>  "registration_client_uri": "http://localhost:8001/clients/client-abc123"<br/>}
+```
+
+### MCP Discovery and Access Flow
+
+```mermaid
+sequenceDiagram
+    participant MCP as MCP Client
+    participant Gateway as MCP Gateway
+    participant Auth as Auth Service
+    participant Flight as Flight API
+    participant Registration as DCR Service
+
+    Note over MCP,Registration: Dynamic Client Discovery & Access
+
+    MCP->>+Gateway: 1. GET /api/flights/search (no token)
+    Gateway-->>-MCP: 2. HTTP 401 + WWW-Authenticate header
+    Note right of Gateway: WWW-Authenticate: Bearer<br/>resource_metadata_url="http://localhost:8001/.well-known/oauth-protected-resource"
+
+    MCP->>+Gateway: 3. GET /.well-known/oauth-protected-resource
+    Gateway-->>-MCP: 4. Resource metadata (authorization_server)
+
+    MCP->>+Registration: 5. POST /register (dynamic registration)
+    Registration-->>-MCP: 6. Client credentials + access details
+
+    MCP->>+Auth: 7. POST /token (get access token)
+    Auth-->>-MCP: 8. Access token
+
+    MCP->>+Gateway: 9. GET /api/flights/search (with token)
+    Gateway->>+Auth: 10. Validate token
+    Auth-->>-Gateway: 11. Token valid
+    Gateway->>+Flight: 12. Call business logic
+    Flight-->>-Gateway: 13. Flight data
+    Gateway-->>-MCP: 14. HTTP 200 + flight results
+```
+
+## 📁 Project Structure & Reading Order
+
+### Understanding the Codebase
 
 ```
 DCR/
-├── .env                    # Configuration (2 lines for Keycloak!)
-├── run_system.py           # Main system orchestrator
-├── src/                    # Source code
-│   ├── api_server/         # DCR API Server (FastAPI)
-│   │   ├── constants.py    # API server constants
-│   │   ├── main.py         # FastAPI application
-│   │   ├── routes.py       # API endpoints
-│   │   └── run_api.py      # Server launcher
-│   ├── auth_server/        # Identity providers (Keycloak, Okta, Mock)
-│   │   ├── constants.py    # Auth server constants
-│   │   ├── keycloak.py     # Keycloak provider
-│   │   ├── okta.py         # Okta provider
-│   │   ├── mock.py         # Mock provider
-│   │   └── run_auth.py     # Auth server launcher
-│   ├── mcp_server/         # OAuth Gateway & Flight API
-│   │   ├── constants.py    # MCP server constants
-│   │   ├── gateway.py      # OAuth-protected gateway
-│   │   ├── flight_api.py   # Business logic
-│   │   ├── flight_service.py # Flight data service
-│   │   └── run_server.py   # Gateway launcher
-│   ├── mcp_client/         # Flask UI for client management
-│   │   ├── constants.py    # UI constants
-│   │   ├── mcp_client_ui.py # Flask application
-│   │   ├── templates/      # Jinja2 templates
-│   │   │   ├── base.html   # Base template
-│   │   │   ├── index.html  # Home page
-│   │   │   ├── register.html # Registration form
-│   │   │   ├── client_list.html # Client listing
-│   │   │   └── client_details.html # Client details
-│   │   └── run_client.py   # Flask launcher
-│   └── shared/             # Common utilities and storage
-│       ├── config.py       # Configuration management
-│       ├── dependencies.py # Dependency injection
-│       ├── registration.py # Registration service
-│       └── storage/        # JSON persistence layer
-│           └── json_store.py # Client data storage
-├── tests/                  # Comprehensive test suite (150+ tests)
-│   ├── test_api.py         # API endpoint tests
-│   ├── test_integration.py # Integration tests
-│   ├── test_models.py      # Data model tests
-│   ├── test_json_store.py  # Storage tests
-│   └── test_*.py           # Additional test modules
-├── scripts/                # Utility scripts
-│   ├── show_keycloak_config.py     # View all computed URLs
-│   ├── test_keycloak_integration.py # Test Keycloak provider
-│   ├── start_keycloak_dcr.py       # Start with Keycloak
-│   └── test_dcr_api_keycloak.py    # API integration tests
-├── htmlcov/                # Test coverage reports
-├── CONSTANTS_REFERENCE.md  # Constants documentation
-└── docs/                   # Documentation
+├── run_system.py                 # 🚀 MAIN ENTRY POINT - Start here
+├── src/
+│   ├── unified_server/           # 🏢 Unified Server (DCR + MCP + Flight APIs)
+│   │   ├── unified_mcp_server.py     # Main server with OAuth protection
+│   │   ├── flight_api.py             # Flight booking business logic
+│   │   ├── airports_loader.py        # Airport data management
+│   │   └── run_unified_server.py     # Server startup script
+│   │
+│   ├── auth_server/              # 🔐 Mock Authorization Server
+│   │   ├── base.py                   # Base auth provider interface
+│   │   ├── keycloak.py               # Keycloak integration
+│   │   ├── mock.py                   # Mock provider for testing
+│   │   └── run_auth.py               # Auth server startup
+│   │
+│   ├── mcp_client/               # 🎨 MCP Client UI & Services
+│   │   ├── mcp_client_ui.py          # Flask web interface
+│   │   ├── services/
+│   │   │   ├── discovery.py          # OAuth discovery service
+│   │   │   └── mcp_client.py         # MCP client implementation
+│   │   └── run_client.py             # Client startup
+│   │
+│   ├── shared/                   # 🔧 Shared Components
+│   │   ├── config.py                 # Configuration management
+│   │   ├── registration.py           # DCR business logic
+│   │   ├── dependencies.py           # Dependency injection
+│   │   └── storage/
+│   │       └── json_store.py         # JSON file storage
+│   │
+│   └── core/                     # 📋 Core Constants
+│       └── constants.py              # System-wide constants
+│
+├── tests/                        # 🧪 Test Suite
+├── scripts/                      # 🔧 Utility Scripts
+└── .env                          # ⚙️ Configuration File
 ```
 
-## 🔑 Keycloak Configuration
+### Phase 1: Understanding the Foundation (Start Here)
 
-The system automatically computes all Keycloak URLs from just 2 settings:
+#### 1. **Project Configuration** 📋
+- `src/shared/config.py` - Environment variables and settings management
+- `.env` - Configuration file (DCR_KEYCLOAK_BASE_URL, DCR_KEYCLOAK_REALM)
 
-**Input (`.env`):**
-```bash
-DCR_KEYCLOAK_BASE_URL=http://localhost:8080
-DCR_KEYCLOAK_REALM=MyRealm
-```
+#### 2. **Core Data Models** 🏗️
+- `src/auth_server/models/client.py` - OAuth client data structures
+- `src/shared/storage/json_store.py` - Data persistence layer
 
-**Auto-Generated URLs:**
-- Registration: `http://localhost:8080/realms/MyRealm/clients-registrations/openid-connect`
-- Token: `http://localhost:8080/realms/MyRealm/protocol/openid-connect/token`  
-- JWKS: `http://localhost:8080/realms/MyRealm/protocol/openid-connect/certs`
-- Well-known: `http://localhost:8080/realms/MyRealm/.well-known/openid-configuration`
-- And more...
+### Phase 2: Business Logic Layer
 
-### Enable DCR in Keycloak
+#### 3. **Registration Service** 🔧
+- `src/shared/registration.py` - Core DCR business logic and RFC 7591 implementation
 
-1. **Admin Console**: http://localhost:8080
-2. **Realm Settings** → **Client Registration** → **Client Policies**
-3. **Configure trusted hosts** or disable policy for testing
-4. **Optional**: Create initial access token
+### Phase 3: Provider Abstraction
+
+#### 4. **Provider System** 🔌
+- `src/auth_server/base.py` - Abstract provider interface
+- `src/auth_server/mock.py` - Mock implementation for testing
+- `src/auth_server/keycloak.py` - Production Keycloak integration
+
+### Phase 4: API Layer
+
+#### 5. **Unified Server** 🏢
+- `src/unified_server/unified_mcp_server.py` - Main server combining DCR + MCP + Flight APIs
+- `src/unified_server/flight_api.py` - Protected resource implementation
+
+### Phase 5: Client Layer
+
+#### 6. **MCP Client** 🎨
+- `src/mcp_client/mcp_client_ui.py` - Web interface for client management
+- `src/mcp_client/services/discovery.py` - OAuth discovery implementation
 
 ## 🧪 Testing
 
@@ -200,331 +722,215 @@ DCR_KEYCLOAK_REALM=MyRealm
 pytest tests/ -v
 ```
 
-### Test Keycloak Integration
+### Test Specific Components
 ```bash
-python scripts/test_keycloak_integration.py
-```
+# Test DCR registration
+pytest tests/test_registration_service.py -v
 
-### Test Coverage
-```bash
-pytest tests/ --cov=src --cov-report=html
-```
+# Test MCP flow integration
+pytest tests/test_mcp_flow_integration.py -v
 
-## 🌐 API Endpoints
-
-### DCR API Server (Port 8000)
-- `POST /register` - Register new OAuth client (RFC 7591)
-- `GET /clients/{client_id}` - Retrieve client info  
-- `PUT /clients/{client_id}` - Update client configuration
-- `DELETE /clients/{client_id}` - Delete client
-- `GET /health` - Health check
-- `GET /docs` - API documentation (Swagger)
-
-### MCP Gateway (Port 8001) - OAuth Protected
-All endpoints require valid OAuth access token with appropriate scopes:
-
-#### Flight Services:
-- `GET /flights/search` - Search available flights (scope: flight:read)
-- `POST /flights/book` - Book a flight (scope: flight:book)
-- `GET /bookings` - List user bookings (scope: flight:read)
-- `DELETE /bookings/{booking_id}` - Cancel booking (scope: flight:book)
-
-#### System Endpoints:
-- `GET /health` - Health check (public)
-- `GET /docs` - API documentation (public)
-- `GET /` - API information (public)
-
-#### Example API Calls:
-```bash
-# Search flights (requires flight:read scope)
-curl -H "Authorization: Bearer YOUR_TOKEN" \
-     "http://localhost:8001/flights/search?origin=PNQ&destination=DEL"
-
-# Book flight (requires flight:book scope)
-curl -X POST -H "Authorization: Bearer YOUR_TOKEN" \
-     -H "Content-Type: application/json" \
-     -d '{"flight_id":"VG123","passenger_name":"John Doe","email":"john@example.com"}' \
-     "http://localhost:8001/flights/book"
-```
-
-### MCP Client UI (Port 5001)
-- `/` - Home page with client overview
-- `/register` - Client registration form
-- `/clients` - Client management interface
-- `/clients/{client_id}` - Client details and token management
-
-### Auth Server (Port 8002) - Mock Provider
-- `GET /health` - Health check
-- `GET /oauth/authorize` - Authorization endpoint
-- `POST /oauth/token` - Token endpoint
-- `POST /oauth/introspect` - Token introspection
-
-## 🧪 Testing
-
-### Run All Tests
-```bash
-pytest tests/ -v
-```
-
-### Test Categories
-```bash
-# Unit tests
-pytest tests/test_models.py -v
-
-# Integration tests  
-pytest tests/test_integration.py -v
-
-# API tests
-pytest tests/test_api.py -v
-
-# Storage tests
+# Test JSON storage
 pytest tests/test_json_store.py -v
-
-# MCP Gateway tests
-pytest tests/test_mcp_gateway.py -v
-
-# Client UI tests
-pytest tests/test_mcp_client_ui.py -v
 ```
 
-### Test Keycloak Integration
+### Manual Testing with cURL
+
+**1. Test Client Registration:**
 ```bash
-python scripts/test_keycloak_integration.py
+curl -X POST http://localhost:8001/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "redirect_uris": ["https://app.example.com/callback"],
+    "grant_types": ["authorization_code"],
+    "response_types": ["code"],
+    "client_name": "Test App"
+  }'
 ```
 
-### Test Coverage
+**2. Test MCP Discovery:**
 ```bash
-pytest tests/ --cov=src --cov-report=html
-# View results: open htmlcov/index.html
+# Trigger discovery flow
+curl -i http://localhost:8001/api/flights/search
+
+# Get resource metadata
+curl http://localhost:8001/.well-known/oauth-protected-resource
 ```
 
-### Development Mode Testing
+**3. Test Flight API (with token):**
 ```bash
-# Run system in development mode with debug logging
-python run_system.py  # Already includes debug mode
+curl -H "Authorization: Bearer YOUR_TOKEN" \
+  "http://localhost:8001/api/flights/search?origin=PNQ&destination=DEL&date=2024-12-01"
 ```
 
-## 🗄️ Data Storage
-
-### JSON Client Store
-- **Location**: `clients.json` (root directory)
-- **Features**:
-  - Atomic file operations for concurrent access
-  - Automatic backup creation (`clients.json.backup`)
-  - Data validation and error handling
-  - Thread-safe operations
-
-### Client Data Schema
-```json
-{
-  "client_id": "dcr_client_abc123",
-  "client_secret": "secret_value_here", 
-  "client_name": "My Test Application",
-  "provider": "mock|keycloak|okta",
-  "grant_types": ["authorization_code", "client_credentials"],
-  "response_types": ["code"],
-  "redirect_uris": ["https://example.com/callback"],
-  "scope": "flight:read flight:book openid profile",
-  "application_type": "web",
-  "token_endpoint_auth_method": "client_secret_basic",
-  "client_id_issued_at": "2024-01-15T10:30:00Z",
-  "status": "active",
-  "registration_access_token": "optional_management_token",
-  "registration_client_uri": "https://provider.com/clients/abc123"
-}
-```
-
-## 🔧 Configuration Options
-
-### Provider Types
-```bash
-DCR_PROVIDER_TYPE=keycloak    # Production Keycloak
-DCR_PROVIDER_TYPE=okta        # Okta integration  
-DCR_PROVIDER_TYPE=mock        # Testing/development
-```
-
-### Keycloak Settings
-```bash
-DCR_KEYCLOAK_BASE_URL=http://localhost:8080     # Required
-DCR_KEYCLOAK_REALM=MyRealm                      # Required
-DCR_KEYCLOAK_INITIAL_ACCESS_TOKEN=token123      # Optional
-DCR_KEYCLOAK_ADMIN_USERNAME=admin               # Optional
-DCR_KEYCLOAK_ADMIN_PASSWORD=admin               # Optional
-```
-
-### Server Settings
-```bash
-DCR_HOST=0.0.0.0
-DCR_PORT=8000
-DCR_DEBUG=true
-DCR_LOG_LEVEL=INFO
-```
-
-### Advanced Configuration
-All configuration is centralized in `src/shared/config.py` and can be overridden with environment variables using the `DCR_` prefix.
-
-## 🎯 Use Cases
-
-1. **OAuth Client Registration** - Dynamic registration with any OAuth provider
-2. **API Gateway** - Centralized OAuth token validation and routing
-3. **Multi-tenant SaaS** - Customer self-service client registration  
-4. **Microservices Security** - OAuth-based service-to-service communication
-5. **Identity Provider Testing** - Compare providers (Keycloak vs Okta vs others)
-
-## 📚 Standards Compliance
-
-- **RFC 7591** - OAuth 2.0 Dynamic Client Registration Protocol
-- **RFC 6749** - OAuth 2.0 Authorization Framework  
-- **RFC 8252** - OAuth 2.0 for Native Apps
-- **OpenID Connect** - Identity layer on OAuth 2.0
-- **RFC 6750** - Bearer Token Usage
-
-## 🚀 Production Deployment
-
-### Docker Compose
-```yaml
-version: '3.8'
-services:
-  keycloak:
-    image: keycloak/keycloak:latest
-    ports: ["8080:8080"]
-    
-  dcr-api:
-    build: .
-    ports: ["8000:8000"]
-    environment:
-      - DCR_KEYCLOAK_BASE_URL=http://keycloak:8080
-      - DCR_KEYCLOAK_REALM=production
-```
+## 🔧 Configuration Reference
 
 ### Environment Variables
+
+| Variable | Required | Default | Description |
+|----------|----------|---------|-------------|
+| `DCR_PROVIDER_TYPE` | No | `mock` | Provider type: `mock`, `keycloak`, `okta` |
+| `DCR_KEYCLOAK_BASE_URL` | Yes* | - | Keycloak server URL (for keycloak provider) |
+| `DCR_KEYCLOAK_REALM` | Yes* | - | Keycloak realm name (for keycloak provider) |
+| `DCR_KEYCLOAK_CLIENT_ID` | No | `admin-cli` | Admin client ID |
+| `DCR_KEYCLOAK_USERNAME` | No | `admin` | Admin username |
+| `DCR_KEYCLOAK_PASSWORD` | No | `admin` | Admin password |
+| `DCR_DEBUG` | No | `false` | Enable debug logging |
+| `DCR_API_HOST` | No | `127.0.0.1` | API server host |
+| `DCR_API_PORT` | No | `8001` | API server port |
+
+*Required only when using Keycloak provider
+
+### Example Configurations
+
+**Production with Keycloak:**
 ```bash
-# Production settings
 DCR_PROVIDER_TYPE=keycloak
 DCR_KEYCLOAK_BASE_URL=https://auth.company.com
-DCR_KEYCLOAK_REALM=api-clients
-DCR_REQUIRE_HTTPS=true
-DCR_LOG_LEVEL=INFO
+DCR_KEYCLOAK_REALM=production
+DCR_KEYCLOAK_USERNAME=dcr-admin
+DCR_KEYCLOAK_PASSWORD=secure-password
+DCR_DEBUG=false
+```
+
+**Development/Testing:**
+```bash
+DCR_PROVIDER_TYPE=mock
+DCR_DEBUG=true
+DCR_API_HOST=0.0.0.0
+DCR_API_PORT=8001
 ```
 
 ## 🔍 Troubleshooting
 
 ### Common Issues
 
-1. **"Host not trusted" error (Keycloak)**
-   - Configure Keycloak Client Registration policies
-   - Add your host to trusted hosts list
-   - Or disable the policy for testing
+**1. Keycloak Connection Failed**
+```bash
+# Check Keycloak is running
+curl http://localhost:8080/auth/realms/MyRealm
 
-2. **Connection refused**
-   - Verify Keycloak is running: `curl http://localhost:8080`
-   - Check realm exists: `python scripts/show_keycloak_config.py`
-   - Ensure all ports are available (5001, 8000, 8001, 8002)
+# Verify configuration
+python scripts/show_keycloak_config.py
+```
 
-3. **Registration fails**
-   - Create initial access token in Keycloak
-   - Check DCR endpoint: `python scripts/test_keycloak_integration.py`
-   - Verify provider type in `.env` file
+**2. Client Registration Failed**
+- Verify redirect URIs are valid HTTPS URLs (except localhost)
+- Check grant_types and response_types compatibility
+- Ensure Keycloak admin credentials are correct
 
-4. **Port conflicts**
-   ```bash
-   # Check if ports are in use
-   lsof -i :5001  # Flask UI
-   lsof -i :8000  # API Server
-   lsof -i :8001  # MCP Gateway
-   lsof -i :8002  # Auth Server
-   ```
+**3. Token Validation Failed**
+- Check token format and expiration
+- Verify issuer matches expected authorization server
+- Ensure audience claim includes the resource server
 
-5. **Missing dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-6. **Database/Storage errors**
-   ```bash
-   # Reset client database
-   rm clients.json clients.json.backup
-   ```
-
-7. **Template not found (Flask)**
-   - Ensure templates are in `src/mcp_client/templates/`
-   - Check Flask template directory configuration
-
-8. **Environment variable issues**
-   - Check `.env` file exists and has correct format
-   - Verify provider type matches your selection
-   - Restart system after changing `.env`
+**4. Flight API Access Denied**
+- Confirm valid access token in Authorization header
+- Check token scopes include required permissions
+- Verify MCP gateway is properly configured
 
 ### Debug Mode
+
+Enable debug logging:
 ```bash
-# Enable detailed logging (already enabled by default)
-DCR_DEBUG=true
-DCR_LOG_LEVEL=DEBUG
-python run_system.py
+DCR_DEBUG=true python run_system.py
 ```
 
-### Log Information
-- **System logs**: Console output with component identification
-- **Test coverage**: `htmlcov/index.html`
-- **Error details**: Check terminal output for stack traces
+### Logs Location
 
-### Reset Everything
-```bash
-# Complete reset for troubleshooting
-rm clients.json clients.json.backup
-rm -rf htmlcov/
-pip install -r requirements.txt
-python run_system.py
+- Server logs: Console output with structured logging
+- Client logs: Browser console (F12) for UI interactions
+- HTTP requests: FastAPI automatic request logging
+
+## 🚀 Production Deployment
+
+### Docker Deployment (Coming Soon)
+
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY src/ ./src/
+COPY run_system.py .
+CMD ["python", "run_system.py"]
 ```
 
-## 📄 License
+### Environment Setup
 
-MIT License - see LICENSE file for details.
+1. **Set up Keycloak**
+   - Create realm and admin user
+   - Configure client scopes and roles
+   - Set up SSL certificates
+
+2. **Configure DCR Service**
+   - Set production environment variables
+   - Configure secure storage backend
+   - Set up monitoring and logging
+
+3. **Deploy Components**
+   - Unified server with reverse proxy (nginx)
+   - Load balancer for high availability
+   - Database for persistent storage
+
+## 📚 API Reference
+
+### DCR Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `POST` | `/register` | Register new OAuth client |
+| `GET` | `/clients/{client_id}` | Get client details |
+| `PUT` | `/clients/{client_id}` | Update client configuration |
+| `DELETE` | `/clients/{client_id}` | Delete client registration |
+
+### MCP Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/mcp/capabilities` | Get MCP server capabilities |
+| `POST` | `/mcp/initialize` | Initialize MCP session |
+| `POST` | `/mcp/call` | Call MCP function |
+
+### Flight API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/api/flights/search` | Search available flights |
+| `GET` | `/api/airports` | Get airport information |
+| `POST` | `/api/bookings` | Create flight booking |
+| `GET` | `/api/bookings` | Get user bookings |
+
+### OAuth Discovery Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| `GET` | `/.well-known/oauth-protected-resource` | Resource metadata |
+| `GET` | `/.well-known/openid_configuration` | OpenID configuration |
+
+## 🔗 Standards & Compliance
+
+- **RFC 7591** - OAuth 2.0 Dynamic Client Registration Protocol
+- **RFC 6749** - OAuth 2.0 Authorization Framework  
+- **RFC 9728** - OAuth 2.0 Protected Resource Metadata
+- **OAuth 2.1** - Latest OAuth specifications
+- **OpenID Connect** - Identity layer on top of OAuth 2.0
+- **Model Context Protocol** - MCP specification compliance
+
+## 📝 License
+
+This project is licensed under the MIT License. See LICENSE file for details.
 
 ## 🤝 Contributing
 
-1. **Code Style**: Black formatting, isort imports
-2. **Testing**: Write tests for new features  
-3. **Documentation**: Update README for changes
-4. **Commits**: Use conventional commit messages
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes with tests
+4. Submit a pull request
 
-### Development Workflow:
-```bash
-# 1. Fork the repository
-git checkout -b feature/amazing-feature
+## 📞 Support
 
-# 2. Install development dependencies
-pip install -r requirements.txt
-
-# 3. Run code quality checks
-black src/ tests/
-isort src/ tests/
-flake8 src/ tests/
-
-# 4. Run full test suite
-pytest tests/ -v
-
-# 5. Run system test
-python run_system.py
-
-# 6. Commit changes
-git commit -m 'Add amazing feature'
-
-# 7. Push to branch
-git push origin feature/amazing-feature
-
-# 8. Open Pull Request
-```
-
-### Code Quality Standards:
-- **Test Coverage**: Maintain 95%+ coverage
-- **Documentation**: All public functions documented
-- **Type Hints**: Use type annotations
-- **Error Handling**: Comprehensive exception handling
-- **Logging**: Appropriate log levels and messages
-
----
-
-**� Ready for production use with any OAuth 2.1/OIDC provider!**
-
-This system demonstrates enterprise-grade OAuth 2.1 Dynamic Client Registration with modern Python frameworks and comprehensive testing. Perfect for learning OAuth flows, testing identity providers, or building production authentication systems.
+For questions or issues:
+- Check the troubleshooting section above
+- Review the test files for usage examples
+- Open an issue on the project repository

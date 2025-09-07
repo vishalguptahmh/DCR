@@ -3,6 +3,14 @@ Constants for MCP Server (Flight Booking API Gateway)
 ===================================================
 """
 
+CURRENT_PROVIDER = "keycloak"
+
+PROVIDER_AUTH_SERVER_URLS = {
+    "mock": "http://localhost:8000",
+    "keycloak": "http://localhost:8080/realms/MyRealm",
+    "okta": "http://localhost:8081"
+}
+
 # Server Configuration
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8001

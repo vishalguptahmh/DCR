@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Details - {{ client_data.client_name or client_data.client_id }}</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+        .navigation {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navigation a {
+            color: #007bff;
+            text-decoration: none;
+            margin-right: 15px;
+        }
+        .navigation a:hover {
+            text-decoration: underline;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn-secondary {
+            background: #6c757d;
+        }
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+        .btn-success {
+            background: #28a745;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+        .client-overview {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .info-card h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #666;
+        }
+        .info-value {
+            font-family: 'Monaco', 'Menlo', monospace;
+            color: #333;
+            word-break: break-all;
+            text-align: right;
+            max-width: 60%;
+        }
+        .provider-badge {
+            background: #e9ecef;
+            color: #495057;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+        .provider-badge.mock {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .provider-badge.keycloak {
+            background: #d4edda;
+            color: #155724;
+        }
+        .provider-badge.okta {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .flow-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .flow-badge.discovery {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .flow-badge.direct {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .api-test-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #28a745;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+            font-family: 'Monaco', 'Menlo', monospace;
+        }
+        .api-response {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .api-response.success {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .api-response.error {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .discovery-info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border-left: 4px solid #007bff;
+        }
+        .copy-button {
+            font-size: 12px;
+            padding: 2px 6px;
+            margin-left: 5px;
+        }
+        .spinner {
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #007bff;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 768px) {
+            .client-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Client Details</h1>
+            <p>{{ client_data.client_name or client_data.client_id }}</p>
+        </div>
+
+        <div class="navigation">
+            <div>
+                <a href="{{ url_for('list_clients') }}">← Back to Client List</a>
+                <a href="{{ url_for('register_client') }}">Register New Client</a>
+                <a href="{{ url_for('view_logs') }}">View Logs</a>
+            </div>
+            <div>
+                <span class="provider-badge {{ client_data.provider or 'unknown' }}">
+                    {{ (client_data.provider or 'unknown').title() }}
+                </span>
+                <span class="flow-badge {{ client_data.flow_type or 'unknown' }}">
+                    {{ (client_data.flow_type or 'unknown').title() }} Flow
+                </span>
+            </div>
+        </div>
+
+        <div class="client-overview">
+            <div class="info-card">
+                <h3>📋 Client Information</h3>
+                <div class="info-item">
+                    <span class="info-label">Client ID</span>
+                    <span class="info-value">
+                        {{ client_data.client_id }}
+                        <button class="btn btn-secondary copy-button" onclick="copyToClipboard('{{ client_data.client_id }}')">Copy</button>
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Client Name</span>
+                    <span class="info-value">{{ client_data.client_name or 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Grant Types</span>
+                    <span class="info-value">{{ client_data.grant_types | join(', ') if client_data.grant_types else 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Scopes</span>
+                    <span class="info-value">{{ client_data.scopes | join(', ') if client_data.scopes else 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Registered</span>
+                    <span class="info-value">{{ client_data.registered_at[:19] if client_data.registered_at else 'Unknown' }}</span>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>🔐 Authentication Details</h3>
+                <div class="info-item">
+                    <span class="info-label">Access Token</span>
+                    <span class="info-value">
+                        {{ client_data.access_token[:20] if client_data.access_token else 'N/A' }}...
+                        {% if client_data.access_token %}
+                        <button class="btn btn-secondary copy-button" onclick="copyToClipboard('{{ client_data.access_token }}')">Copy</button>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Token Type</span>
+                    <span class="info-value">{{ client_data.token_type or 'N/A' }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Expires In</span>
+                    <span class="info-value">{{ client_data.expires_in or 'N/A' }} seconds</span>
+                </div>
+                {% if client_data.registration_client_uri %}
+                <div class="info-item">
+                    <span class="info-label">Management URI</span>
+                    <span class="info-value">
+                        <a href="{{ client_data.registration_client_uri }}" target="_blank">View</a>
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if client_data.flow_type == 'discovery' and client_data.discovery_result %}
+        <div class="discovery-info">
+            <h3>🔍 Discovery Information</h3>
+            <div class="info-item">
+                <span class="info-label">Resource Metadata URL</span>
+                <span class="info-value">{{ client_data.discovery_result.resource_metadata_url }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Authorization Server</span>
+                <span class="info-value">{{ client_data.discovery_result.authorization_server_url }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Registration Endpoint</span>
+                <span class="info-value">{{ client_data.discovery_result.registration_endpoint }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Token Endpoint</span>
+                <span class="info-value">{{ client_data.discovery_result.token_endpoint }}</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="api-test-section">
+            <h3>🧪 API Testing</h3>
+            <p>Test your registered client by making API calls to protected resources.</p>
+            
+            <form id="apiTestForm">
+                {{ test_form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ test_form.method.label }}
+                    {{ test_form.method(onchange="toggleBodyField()") }}
+                </div>
+                
+                <div class="form-group">
+                    {{ test_form.url.label }}
+                    {{ test_form.url }}
+                </div>
+                
+                <div class="form-group" id="bodyGroup">
+                    {{ test_form.body.label }}
+                    {{ test_form.body(placeholder='{"key": "value"}') }}
+                </div>
+                
+                <div style="text-align: center;">
+                    <button type="submit" class="btn btn-success">
+                        <span id="testSpinner" class="spinner hidden"></span>
+                        <span id="testButtonText">🚀 Test API Call</span>
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="clearResponse()">Clear Response</button>
+                </div>
+            </form>
+            
+            <div id="apiResponse" class="hidden"></div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <button class="btn btn-warning" onclick="refreshToken()">🔄 Refresh Token</button>
+            <button class="btn btn-secondary" onclick="exportClientData()">📄 Export Client Data</button>
+        </div>
+    </div>
+
+    <script>
+        function toggleBodyField() {
+            const method = document.querySelector('select[name="method"]').value;
+            const bodyGroup = document.getElementById('bodyGroup');
+            
+            if (method === 'GET' || method === 'DELETE') {
+                bodyGroup.style.display = 'none';
+            } else {
+                bodyGroup.style.display = 'block';
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(function() {
+                // Show temporary feedback
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = 'Copied!';
+                btn.style.background = '#28a745';
+                
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.style.background = '';
+                }, 2000);
+            }).catch(function(err) {
+                console.error('Could not copy text: ', err);
+                alert('Copied to clipboard: ' + text);
+            });
+        }
+
+        function clearResponse() {
+            const responseDiv = document.getElementById('apiResponse');
+            responseDiv.classList.add('hidden');
+            responseDiv.innerHTML = '';
+        }
+
+        function showSpinner(show) {
+            const spinner = document.getElementById('testSpinner');
+            const buttonText = document.getElementById('testButtonText');
+            
+            if (show) {
+                spinner.classList.remove('hidden');
+                buttonText.textContent = 'Testing...';
+            } else {
+                spinner.classList.add('hidden');
+                buttonText.textContent = '🚀 Test API Call';
+            }
+        }
+
+        function displayResponse(response) {
+            const responseDiv = document.getElementById('apiResponse');
+            const isSuccess = response.success;
+            
+            responseDiv.className = `api-response ${isSuccess ? 'success' : 'error'}`;
+            
+            let content = '';
+            if (isSuccess) {
+                content = `✅ API Call Successful\n\n`;
+                content += `Status Code: ${response.status_code}\n\n`;
+                content += `Headers:\n${JSON.stringify(response.headers, null, 2)}\n\n`;
+                content += `Response Body:\n${JSON.stringify(response.data, null, 2)}`;
+            } else {
+                content = `❌ API Call Failed\n\n`;
+                content += `Error: ${response.error}`;
+            }
+            
+            responseDiv.textContent = content;
+            responseDiv.classList.remove('hidden');
+        }
+
+        function refreshToken() {
+            if (confirm('Refresh the access token for this client?')) {
+                // In a real implementation, this would make an API call
+                alert('Token refresh functionality would be implemented here');
+            }
+        }
+
+        function exportClientData() {
+            const clientData = {{ client_data | tojson }};
+            const dataStr = JSON.stringify(clientData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `client-${clientData.client_id}-data.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Form submission handler
+        document.getElementById('apiTestForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            showSpinner(true);
+            clearResponse();
+            
+            const formData = new FormData(this);
+            const clientId = '{{ client_data.client_id }}';
+            
+            try {
+                const response = await fetch(`/client/${clientId}/test_api`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                displayResponse(result);
+                
+            } catch (error) {
+                displayResponse({
+                    success: false,
+                    error: `Network error: ${error.message}`
+                });
+            } finally {
+                showSpinner(false);
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            toggleBodyField();
+        });
+    </script>
+</body>
+</html>

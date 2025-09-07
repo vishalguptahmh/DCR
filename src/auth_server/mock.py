@@ -21,6 +21,7 @@ from src.auth_server.models.client import (
     ClientRegistrationRequest,
     ClientRegistrationResponse,
     ClientUpdateRequest,
+    GrantType,
 )
 
 
@@ -79,13 +80,26 @@ class MockIdentityProvider(IdentityProvider):
         client_secret = f"secret-{secrets.token_urlsafe(32)}"
         registration_access_token = f"reg-token-{secrets.token_urlsafe(32)}"
         
-        logger.info(f"Generated credentials:")
+        logger.info(f"🎯 AUTH SERVER: Generated credentials:")
         logger.info(f"  - Client ID: {client_id}")
         logger.info(f"  - Client Secret: {client_secret[:10]}...")
         logger.info(f"  - Registration Token: {registration_access_token[:15]}...")
         
         # Create response
         logger.debug(f"Creating registration response...")
+        
+        # Prepare response data excluding problematic fields for client_credentials
+        response_data = request.model_dump(exclude_none=True, exclude={"initial_access_token"})
+        
+        # For client_credentials grant, handle special cases
+        if request.grant_types and GrantType.CLIENT_CREDENTIALS in request.grant_types:
+            if len(request.grant_types) == 1:  # Only client_credentials
+                # For pure client_credentials, remove redirect_uris and response_types if empty
+                if not response_data.get("redirect_uris"):
+                    response_data.pop("redirect_uris", None)
+                if not response_data.get("response_types"):
+                    response_data.pop("response_types", None)
+        
         response = ClientRegistrationResponse(
             client_id=client_id,
             client_secret=client_secret,
@@ -93,7 +107,7 @@ class MockIdentityProvider(IdentityProvider):
             registration_client_uri=f"{self.base_url}/clients/{client_id}",
             client_id_issued_at=datetime.now(UTC),
             client_secret_expires_at=datetime.now(UTC) + timedelta(days=30),
-            **request.model_dump(exclude_none=True, exclude={"initial_access_token"})
+            **response_data
         )
         
         # Store client
