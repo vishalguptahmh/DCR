@@ -35,9 +35,9 @@ class MCPLogger:
         timestamp = datetime.now(UTC).isoformat()
         
         msg = f"\n{'='*60}\n"
-        msg += f"📤 OUTGOING REQUEST - {self.component} - {description}\n"
+        msg += f"-------📤 OUTGOING REQUEST - {self.component} - {description}------\n"
         msg += f"Timestamp: {timestamp}\n"
-        msg += f"Method: {method}\n"
+        msg += f"Method: {method} "
         msg += f"URL: {url}\n"
         
         if headers:
@@ -65,7 +65,7 @@ class MCPLogger:
         
         level = "ERROR" if status_code >= 400 else "INFO"
         msg = f"\n{'='*60}\n"
-        msg += f"📥 INCOMING RESPONSE - {self.component} - {description}\n"
+        msg += f"--------📥 INCOMING RESPONSE - {self.component} - {description}-------\n"
         msg += f"Timestamp: {timestamp}\n"
         msg += f"Status: {status_code}\n"
         

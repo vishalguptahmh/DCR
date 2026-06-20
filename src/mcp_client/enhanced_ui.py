@@ -42,6 +42,7 @@ class EnhancedClientRegistrationForm(FlaskForm):
     """Enhanced form for MCP client registration with flow selection."""
     
     # Provider selection
+    # add urls in PROVIDER_AUTH_SERVER_URLS in unified server contants
     provider = SelectField(
         'Authorization Server Provider',
         choices=[
@@ -209,6 +210,14 @@ def create_enhanced_flask_app():
                         scopes=scopes
                     )
                 
+                count = 0
+                index = 0
+                for item in  form.provider.choices:
+                    if form.provider.data == item[0]:
+                        index = count
+                        print(f"index : {index}")
+                        break
+                    count = count + 1
                 # Store client configuration for async processing
                 session['pending_registration'] = {
                     'flow_type': form.flow_type.data,
@@ -219,7 +228,8 @@ def create_enhanced_flask_app():
                     'token_endpoint': form.token_endpoint.data,
                     'scopes': scopes,
                     'redirect_uris': redirect_uris,
-                    'enable_logging': form.enable_logging.data
+                    'enable_logging': form.enable_logging.data,
+                    'provider_index':index
                 }
                 
                 flash('Registration configuration saved. Processing...', 'info')
@@ -344,22 +354,27 @@ def create_enhanced_flask_app():
 async def _perform_registration(config: Dict[str, Any]) -> Dict[str, Any]:
     """Perform the actual client registration."""
     mcp_client_logger.log_flow_step("Starting Registration", config)
-    
+    provider=config['provider']
+    client_name=config['client_name']
+    scopes=config['scopes']
+    additional={"provider_index":config['provider_index']}
     # Create client based on flow type
     if config['flow_type'] == 'discovery':
         client = create_mcp_client(
-            provider=config['provider'],
+            provider=provider,
             resource_url=config['resource_url'],
-            client_name=config['client_name'],
-            scopes=config['scopes']
+            client_name=client_name,
+            scopes=scopes,
+            additional= additional
         )
     else:
         client = create_mcp_client(
-            provider=config['provider'],
+            provider=provider,
             registration_endpoint=config['registration_endpoint'],
             token_endpoint=config['token_endpoint'],
-            client_name=config['client_name'],
-            scopes=config['scopes']
+            client_name=client_name,
+            scopes=scopes,
+            additional= additional
         )
     
     try:
@@ -425,6 +440,13 @@ async def _test_api_call(client_data: Dict[str, Any], form: APITestForm) -> Dict
         client_name=client_data['client_name'],
         grant_types=client_data['grant_types'],
         scopes=client_data['scopes']
+    )
+    client.access_token = MCPAccessToken(
+            access_token=client_data.get("access_token"),
+            token_type=client_data.get("token_type", "Bearer"),
+            expires_in=client_data.get("expires_in"),
+            scope=client_data.get("scope"),
+            refresh_token=client_data.get("refresh_token")
     )
     
     try:

@@ -65,7 +65,7 @@ class TestJSONClientStore:
             "status": "active",
             "metadata": {
                 "registration_access_token": "access-token-789",
-                "registration_client_uri": "http://localhost:8000/clients/test-client-123",
+                "registration_client_uri": "http://localhost:8002/clients/test-client-123",
                 "client_id_issued_at": datetime.now(UTC).isoformat(),
                 "client_secret_expires_at": (datetime.now(UTC) + timedelta(days=30)).isoformat()
             }

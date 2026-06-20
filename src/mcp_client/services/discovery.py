@@ -66,7 +66,8 @@ class MCPDiscoveryService:
     async def discover_from_unauthorized_response(
         self, 
         response_headers: Dict[str, str],
-        response_body: Optional[Dict[str, Any]] = None
+        response_body: Optional[Dict[str, Any]] = None,
+        providerIndex: Optional[int] = None,
     ) -> MCPDiscoveryResult:
         """
         Perform complete MCP discovery from an unauthorized response.
@@ -97,7 +98,9 @@ class MCPDiscoveryService:
             if not auth_server_urls:
                 raise ResourceMetadataError("No authorization_server in resource metadata")
             
-            auth_server_url = auth_server_urls[0]
+          
+            auth_server_url = auth_server_urls[providerIndex]
+            
             auth_server_metadata = await self.discover_authorization_server(auth_server_url)
             self.logger.info(f"Discovered authorization server metadata: {auth_server_metadata}")
             

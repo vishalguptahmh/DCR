@@ -73,6 +73,7 @@ class MCPFlowConfig:
     client_name: str = "MCP Client"
     redirect_uris: List[str] = field(default_factory=lambda: ["http://localhost:5001/callback"])
     scopes: List[str] = field(default_factory=lambda: [])
+    additional: Dict[str, Any]= None
 
 
 class MCPClientError(Exception):
@@ -191,7 +192,7 @@ class EnhancedMCPClient:
                     pass
                 
                 self.discovery_result = await self.discovery_service.discover_from_unauthorized_response(
-                    response_headers, response_body
+                    response_headers, response_body,self.config.additional["provider_index"]
                 )
                 self.logger.log_discovery_result(self.discovery_result)
             except MCPDiscoveryError as e:
@@ -272,7 +273,7 @@ class EnhancedMCPClient:
             response_data = response.json() if response.content else {}
             
             self.logger.log_http_response(
-                response.status_code,
+                response.status_code,   
                 dict(response.headers),
                 response_data,
                 "Client Registration Response"
@@ -453,7 +454,8 @@ def create_mcp_client(
     registration_endpoint: Optional[str] = None,
     token_endpoint: Optional[str] = None,
     client_name: str = "MCP Client",
-    scopes: List[str] = None
+    scopes: List[str] = None,
+    additional: Dict[str, Any]= None
 ) -> EnhancedMCPClient:
     """
     Factory function to create MCP client with appropriate configuration.
@@ -482,7 +484,8 @@ def create_mcp_client(
         token_endpoint=token_endpoint,
         provider_name=provider,
         client_name=client_name,
-        scopes=scopes
+        scopes=scopes,
+        additional=additional
     )
     
     return EnhancedMCPClient(config)

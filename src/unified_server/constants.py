@@ -5,11 +5,11 @@ Constants for MCP Server (Flight Booking API Gateway)
 
 CURRENT_PROVIDER = "keycloak"
 
-PROVIDER_AUTH_SERVER_URLS = {
-    "mock": "http://localhost:8000",
-    "keycloak": "http://localhost:8080/realms/MyRealm",
-    "okta": "http://localhost:8081"
-}
+PROVIDER_AUTH_SERVER_URLS = [
+     "http://localhost:8002", # mock
+     "http://localhost:8080/realms/MyRealm", # keycloak
+     "http://localhost:8081" # okta
+]
 
 # Server Configuration
 DEFAULT_HOST = "0.0.0.0"
@@ -138,5 +138,5 @@ RESOURCE_SERVER_VERSION = "1.0.0"
 RESOURCE_DOCUMENTATION_URL = f"{DEFAULT_BASE_URL}{DOCS_ENDPOINT}"
 
 # Default Authorization Server (for testing)
-DEFAULT_AUTH_SERVER = "http://localhost:8000"
+DEFAULT_AUTH_SERVER = "http://localhost:8002"
 DEFAULT_AUTH_SERVER_DOCS = f"{DEFAULT_AUTH_SERVER}/docs"

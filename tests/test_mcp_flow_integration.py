@@ -224,8 +224,8 @@ class TestMCPFlowIntegration:
             # Mock discovery service returning registration endpoint
             mock_discovery_instance = mock_discovery.return_value
             mock_discovery_instance.discover_from_unauthorized_response.return_value = {
-                "registration_endpoint": "http://localhost:8000/register",
-                "token_endpoint": "http://localhost:8000/oauth/token",
+                "registration_endpoint": "http://localhost:8002/register",
+                "token_endpoint": "http://localhost:8002/oauth/token",
                 "scopes_supported": ["flight:read", "flight:book"]
             }
             
@@ -369,7 +369,7 @@ class TestMCPFlowIntegration:
         
         # Step 2: Extract and follow discovery chain (mocked for test)
         discovery_result = {
-            "registration_endpoint": "http://localhost:8000/register",
+            "registration_endpoint": "http://localhost:8002/register",
             "token_endpoint": "http://localhost:8002/oauth/token",
             "scopes_supported": ["flight:read", "flight:book"]
         }

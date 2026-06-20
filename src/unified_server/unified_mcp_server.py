@@ -219,7 +219,7 @@ class UnifiedMCPServer:
             """OAuth Protected Resource Metadata (RFC 9728)."""
             return {
                 "resource": "http://localhost:8001",
-                "authorization_servers": [PROVIDER_AUTH_SERVER_URLS.get(CURRENT_PROVIDER, "http://localhost:8002")],
+                "authorization_servers": PROVIDER_AUTH_SERVER_URLS,
                 "scopes_supported": [
                     "flight:read",
                     "flight:book", 
